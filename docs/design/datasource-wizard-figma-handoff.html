@@ -1,0 +1,721 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>数据源配置向导 Figma Handoff</title>
+    <style>
+      :root {
+        --bg: #f5f7fb;
+        --surface: #ffffff;
+        --surface-soft: #f8fafc;
+        --border: #d8dee8;
+        --border-soft: #e8edf4;
+        --text: #172033;
+        --muted: #667085;
+        --subtle: #8a94a6;
+        --brand: #1677ff;
+        --brand-soft: #e8f3ff;
+        --success: #13a873;
+        --warning: #d48806;
+        --danger: #d92d20;
+        --radius: 8px;
+        --shadow: 0 18px 60px rgba(22, 32, 51, 0.08);
+        --font:
+          Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        color: var(--text);
+        background: var(--bg);
+        font-family: var(--font);
+      }
+
+      .page {
+        min-width: 1180px;
+        padding: 28px;
+      }
+
+      .handoff-header {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 24px;
+        max-width: 1440px;
+        margin: 0 auto 20px;
+      }
+
+      h1 {
+        margin: 0;
+        font-size: 22px;
+        font-weight: 700;
+      }
+
+      .summary {
+        max-width: 780px;
+        margin: 8px 0 0;
+        color: var(--muted);
+        font-size: 13px;
+        line-height: 1.7;
+      }
+
+      .tokens {
+        display: grid;
+        grid-template-columns: repeat(6, 1fr);
+        gap: 8px;
+        min-width: 390px;
+      }
+
+      .token {
+        min-width: 0;
+        padding: 8px;
+        background: var(--surface);
+        border: 1px solid var(--border-soft);
+        border-radius: var(--radius);
+        font-size: 11px;
+      }
+
+      .swatch {
+        width: 100%;
+        height: 22px;
+        margin-bottom: 6px;
+        border: 1px solid rgba(23, 32, 51, 0.08);
+        border-radius: 5px;
+      }
+
+      .frames {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 22px;
+        max-width: 1440px;
+        margin: 0 auto;
+      }
+
+      .frame-shell {
+        padding: 10px;
+        background: #edf1f6;
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        box-shadow: var(--shadow);
+      }
+
+      .frame-label {
+        display: flex;
+        justify-content: space-between;
+        padding: 3px 2px 10px;
+        color: var(--muted);
+        font-size: 12px;
+        font-weight: 600;
+      }
+
+      .screen {
+        height: 900px;
+        overflow: hidden;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+      }
+
+      .topbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        height: 54px;
+        padding: 0 18px;
+        border-bottom: 1px solid var(--border-soft);
+      }
+
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-weight: 700;
+      }
+
+      .logo {
+        display: grid;
+        width: 28px;
+        height: 28px;
+        place-items: center;
+        color: #fff;
+        background: var(--brand);
+        border-radius: 7px;
+        font-size: 13px;
+      }
+
+      .module-tabs {
+        display: flex;
+        gap: 4px;
+        color: var(--muted);
+        font-size: 12px;
+      }
+
+      .module-tabs span {
+        padding: 6px 9px;
+        border-radius: 6px;
+      }
+
+      .module-tabs .active {
+        color: var(--brand);
+        background: var(--brand-soft);
+      }
+
+      .layout {
+        display: grid;
+        grid-template-columns: 180px 1fr;
+        height: calc(100% - 54px);
+      }
+
+      .sidenav {
+        padding: 16px 12px;
+        background: #fbfcfe;
+        border-right: 1px solid var(--border-soft);
+      }
+
+      .nav-item {
+        padding: 9px 10px;
+        margin-bottom: 5px;
+        color: var(--muted);
+        border-radius: 7px;
+        font-size: 12px;
+      }
+
+      .nav-item.active {
+        color: var(--brand);
+        background: var(--brand-soft);
+        font-weight: 650;
+      }
+
+      .content {
+        padding: 22px;
+        background: var(--bg);
+      }
+
+      .content-head {
+        display: flex;
+        justify-content: space-between;
+        gap: 18px;
+        margin-bottom: 16px;
+      }
+
+      .eyebrow {
+        color: var(--brand);
+        font-size: 12px;
+        font-weight: 700;
+      }
+
+      h2 {
+        margin: 4px 0 6px;
+        font-size: 20px;
+        line-height: 1.25;
+      }
+
+      .hint {
+        max-width: 560px;
+        color: var(--muted);
+        font-size: 12px;
+        line-height: 1.65;
+      }
+
+      .stepper {
+        display: flex;
+        align-items: center;
+        min-width: 280px;
+        padding-top: 6px;
+      }
+
+      .step {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        color: var(--subtle);
+        font-size: 11px;
+        font-weight: 600;
+      }
+
+      .step + .step::before {
+        display: block;
+        width: 24px;
+        height: 1px;
+        margin: 0 6px;
+        background: var(--border);
+        content: "";
+      }
+
+      .dot {
+        display: grid;
+        width: 22px;
+        height: 22px;
+        place-items: center;
+        border: 1px solid var(--border);
+        border-radius: 50%;
+        font-size: 11px;
+      }
+
+      .step.done,
+      .step.current {
+        color: var(--brand);
+      }
+
+      .step.done .dot,
+      .step.current .dot {
+        color: #fff;
+        background: var(--brand);
+        border-color: var(--brand);
+      }
+
+      .panel {
+        background: var(--surface);
+        border: 1px solid var(--border-soft);
+        border-radius: var(--radius);
+      }
+
+      .panel-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 14px 16px;
+        border-bottom: 1px solid var(--border-soft);
+      }
+
+      .panel-title {
+        font-size: 14px;
+        font-weight: 700;
+      }
+
+      .toolbar {
+        display: flex;
+        gap: 8px;
+      }
+
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        height: 30px;
+        padding: 0 12px;
+        color: var(--text);
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        font-size: 12px;
+        font-weight: 600;
+      }
+
+      .btn.primary {
+        color: #fff;
+        background: var(--brand);
+        border-color: var(--brand);
+      }
+
+      .btn.ghost {
+        color: var(--muted);
+      }
+
+      .connector-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 10px;
+        padding: 16px;
+      }
+
+      .connector {
+        display: grid;
+        grid-template-columns: 34px 1fr;
+        gap: 10px;
+        padding: 13px;
+        border: 1px solid var(--border-soft);
+        border-radius: 7px;
+      }
+
+      .connector.selected {
+        background: var(--brand-soft);
+        border-color: rgba(22, 119, 255, 0.35);
+      }
+
+      .connector-icon {
+        display: grid;
+        width: 34px;
+        height: 34px;
+        place-items: center;
+        color: var(--brand);
+        background: #eef6ff;
+        border-radius: 8px;
+        font-size: 15px;
+        font-weight: 800;
+      }
+
+      .connector-name {
+        font-size: 13px;
+        font-weight: 700;
+      }
+
+      .connector-meta {
+        margin-top: 3px;
+        color: var(--muted);
+        font-size: 11px;
+        line-height: 1.45;
+      }
+
+      .form-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 12px;
+        padding: 0 16px 16px;
+      }
+
+      .field {
+        min-width: 0;
+      }
+
+      .field label {
+        display: block;
+        margin-bottom: 6px;
+        color: var(--muted);
+        font-size: 11px;
+        font-weight: 650;
+      }
+
+      .input {
+        height: 34px;
+        padding: 8px 10px;
+        color: var(--text);
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        font-size: 12px;
+      }
+
+      .table-area {
+        padding: 14px 16px 16px;
+      }
+
+      .search-row {
+        display: flex;
+        justify-content: space-between;
+        gap: 10px;
+        margin-bottom: 10px;
+      }
+
+      .search {
+        flex: 1;
+        color: var(--muted);
+      }
+
+      .model-list,
+      .relation-list {
+        display: grid;
+        gap: 8px;
+      }
+
+      .model-row,
+      .relation-row {
+        display: grid;
+        grid-template-columns: 28px 1fr 72px;
+        align-items: center;
+        gap: 10px;
+        padding: 10px;
+        background: var(--surface);
+        border: 1px solid var(--border-soft);
+        border-radius: 7px;
+      }
+
+      .model-row.selected {
+        background: #fbfdff;
+        border-color: rgba(22, 119, 255, 0.32);
+      }
+
+      .check {
+        display: grid;
+        width: 18px;
+        height: 18px;
+        place-items: center;
+        color: #fff;
+        background: var(--brand);
+        border-radius: 4px;
+        font-size: 11px;
+      }
+
+      .check.empty {
+        background: var(--surface);
+        border: 1px solid var(--border);
+      }
+
+      .model-title,
+      .relation-title {
+        font-size: 12px;
+        font-weight: 700;
+      }
+
+      .model-sub,
+      .relation-sub {
+        margin-top: 2px;
+        color: var(--muted);
+        font-size: 11px;
+      }
+
+      .tag {
+        justify-self: end;
+        padding: 4px 7px;
+        color: var(--brand);
+        background: var(--brand-soft);
+        border-radius: 999px;
+        font-size: 11px;
+        font-weight: 650;
+      }
+
+      .split {
+        display: grid;
+        grid-template-columns: 1fr 220px;
+        gap: 12px;
+        padding: 14px 16px 16px;
+      }
+
+      .relation-row {
+        grid-template-columns: 1fr 80px;
+      }
+
+      .side-card {
+        padding: 12px;
+        background: var(--surface-soft);
+        border: 1px solid var(--border-soft);
+        border-radius: 7px;
+      }
+
+      .side-card h3 {
+        margin: 0 0 8px;
+        font-size: 13px;
+      }
+
+      .side-card p {
+        margin: 0 0 10px;
+        color: var(--muted);
+        font-size: 11px;
+        line-height: 1.6;
+      }
+
+      .callout {
+        margin-top: 12px;
+        padding: 12px;
+        color: #5d4504;
+        background: #fff8e6;
+        border: 1px solid #ffe0a3;
+        border-radius: 7px;
+        font-size: 11px;
+        line-height: 1.6;
+      }
+
+      .footer-actions {
+        display: flex;
+        justify-content: space-between;
+        padding: 12px 16px;
+        border-top: 1px solid var(--border-soft);
+      }
+    </style>
+  </head>
+  <body>
+    <main class="page">
+      <section class="handoff-header">
+        <div>
+          <h1>数据源配置向导 Figma Handoff</h1>
+          <p class="summary">
+            目标是替换旧 onboarding 风格，让配置流程和当前系统的配置中心、
+            数据模型、Ask+ 管理页面保持一致：紧凑、可扫描、低装饰、明确下一步。
+            Figma MCP 当前 transport closed，本文件作为可搬运的设计稿和标注。
+          </p>
+        </div>
+        <div class="tokens" aria-label="设计 token">
+          <div class="token"><div class="swatch" style="background:#ffffff"></div>Surface</div>
+          <div class="token"><div class="swatch" style="background:#f5f7fb"></div>Page BG</div>
+          <div class="token"><div class="swatch" style="background:#1677ff"></div>Primary</div>
+          <div class="token"><div class="swatch" style="background:#e8f3ff"></div>Primary Soft</div>
+          <div class="token"><div class="swatch" style="background:#d8dee8"></div>Border</div>
+          <div class="token"><div class="swatch" style="background:#172033"></div>Text</div>
+        </div>
+      </section>
+
+      <section class="frames">
+        <article class="frame-shell">
+          <div class="frame-label"><span>Frame 01</span><span>连接数据源</span></div>
+          <div class="screen">
+            <div class="topbar">
+              <div class="brand"><span class="logo">A</span><span>AskData</span></div>
+              <div class="module-tabs">
+                <span>快速问数</span><span>深度分析</span><span class="active">数据模型</span><span>设置</span>
+              </div>
+            </div>
+            <div class="layout">
+              <aside class="sidenav">
+                <div class="nav-item active">数据源配置</div>
+                <div class="nav-item">数据模型</div>
+                <div class="nav-item">关系管理</div>
+                <div class="nav-item">MCP 管理</div>
+                <div class="nav-item">运行容器</div>
+              </aside>
+              <section class="content">
+                <div class="content-head">
+                  <div>
+                    <div class="eyebrow">Step 1</div>
+                    <h2>连接数据源</h2>
+                    <div class="hint">选择数据源类型并填写连接信息。连接成功后进入数据表选择。</div>
+                  </div>
+                  <div class="stepper">
+                    <div class="step current"><span class="dot">1</span><span>连接</span></div>
+                    <div class="step"><span class="dot">2</span><span>选择表</span></div>
+                    <div class="step"><span class="dot">3</span><span>关系</span></div>
+                  </div>
+                </div>
+                <div class="panel">
+                  <div class="panel-head">
+                    <div class="panel-title">选择数据源类型</div>
+                    <div class="toolbar"><button class="btn">测试连接</button><button class="btn primary">下一步</button></div>
+                  </div>
+                  <div class="connector-grid">
+                    <div class="connector selected"><div class="connector-icon">PG</div><div><div class="connector-name">PostgreSQL</div><div class="connector-meta">推荐。支持 schema、视图、物化视图。</div></div></div>
+                    <div class="connector"><div class="connector-icon">MY</div><div><div class="connector-name">MySQL</div><div class="connector-meta">适合业务库和轻量报表场景。</div></div></div>
+                    <div class="connector"><div class="connector-icon">TR</div><div><div class="connector-name">Trino</div><div class="connector-meta">跨源查询和湖仓场景。</div></div></div>
+                    <div class="connector"><div class="connector-icon">CK</div><div><div class="connector-name">ClickHouse</div><div class="connector-meta">高并发明细分析。</div></div></div>
+                  </div>
+                  <div class="form-grid">
+                    <div class="field"><label>连接名称</label><div class="input">生产订单库</div></div>
+                    <div class="field"><label>Host</label><div class="input">10.12.8.21</div></div>
+                    <div class="field"><label>端口</label><div class="input">5432</div></div>
+                    <div class="field"><label>数据库</label><div class="input">warehouse</div></div>
+                    <div class="field"><label>用户名</label><div class="input">askdata_reader</div></div>
+                    <div class="field"><label>密码</label><div class="input">••••••••••</div></div>
+                  </div>
+                  <div class="footer-actions">
+                    <button class="btn ghost">取消</button>
+                    <button class="btn primary">测试并继续</button>
+                  </div>
+                </div>
+              </section>
+            </div>
+          </div>
+        </article>
+
+        <article class="frame-shell">
+          <div class="frame-label"><span>Frame 02</span><span>选择数据表</span></div>
+          <div class="screen">
+            <div class="topbar">
+              <div class="brand"><span class="logo">A</span><span>AskData</span></div>
+              <div class="module-tabs">
+                <span>快速问数</span><span>深度分析</span><span class="active">数据模型</span><span>设置</span>
+              </div>
+            </div>
+            <div class="layout">
+              <aside class="sidenav">
+                <div class="nav-item active">数据源配置</div>
+                <div class="nav-item">数据模型</div>
+                <div class="nav-item">关系管理</div>
+                <div class="nav-item">MCP 管理</div>
+                <div class="nav-item">运行容器</div>
+              </aside>
+              <section class="content">
+                <div class="content-head">
+                  <div>
+                    <div class="eyebrow">Step 2</div>
+                    <h2>选择数据表</h2>
+                    <div class="hint">勾选要生成语义模型的数据表。后续可在数据模型页面点击新建或刷新 schema 继续添加。</div>
+                  </div>
+                  <div class="stepper">
+                    <div class="step done"><span class="dot">✓</span><span>连接</span></div>
+                    <div class="step current"><span class="dot">2</span><span>选择表</span></div>
+                    <div class="step"><span class="dot">3</span><span>关系</span></div>
+                  </div>
+                </div>
+                <div class="panel">
+                  <div class="panel-head">
+                    <div class="panel-title">warehouse.public</div>
+                    <div class="toolbar"><button class="btn">刷新 schema</button><button class="btn primary">下一步</button></div>
+                  </div>
+                  <div class="table-area">
+                    <div class="search-row">
+                      <div class="input search">搜索表名、字段、描述</div>
+                      <button class="btn">全选推荐</button>
+                    </div>
+                    <div class="model-list">
+                      <div class="model-row selected"><span class="check">✓</span><div><div class="model-title">orders</div><div class="model-sub">订单事实表 · 38 字段 · 已识别时间和金额字段</div></div><span class="tag">推荐</span></div>
+                      <div class="model-row selected"><span class="check">✓</span><div><div class="model-title">customers</div><div class="model-sub">客户维表 · 24 字段 · 可与订单关联</div></div><span class="tag">维表</span></div>
+                      <div class="model-row selected"><span class="check">✓</span><div><div class="model-title">products</div><div class="model-sub">商品维表 · 31 字段 · 包含品类层级</div></div><span class="tag">维表</span></div>
+                      <div class="model-row"><span class="check empty"></span><div><div class="model-title">raw_events</div><div class="model-sub">埋点明细 · 96 字段 · 建议深度分析使用</div></div><span class="tag">可选</span></div>
+                      <div class="model-row"><span class="check empty"></span><div><div class="model-title">etl_logs</div><div class="model-sub">任务日志 · 18 字段 · 默认不生成模型</div></div><span class="tag">日志</span></div>
+                    </div>
+                    <div class="callout">已选择 3 张表。保存后如需新增模型，请进入左侧“数据模型”，点击“新建”，或在当前数据源中刷新 schema 后继续选择。</div>
+                  </div>
+                  <div class="footer-actions">
+                    <button class="btn">上一步</button>
+                    <button class="btn primary">生成模型并继续</button>
+                  </div>
+                </div>
+              </section>
+            </div>
+          </div>
+        </article>
+
+        <article class="frame-shell">
+          <div class="frame-label"><span>Frame 03</span><span>定义关系</span></div>
+          <div class="screen">
+            <div class="topbar">
+              <div class="brand"><span class="logo">A</span><span>AskData</span></div>
+              <div class="module-tabs">
+                <span>快速问数</span><span>深度分析</span><span class="active">数据模型</span><span>设置</span>
+              </div>
+            </div>
+            <div class="layout">
+              <aside class="sidenav">
+                <div class="nav-item active">数据源配置</div>
+                <div class="nav-item">数据模型</div>
+                <div class="nav-item">关系管理</div>
+                <div class="nav-item">MCP 管理</div>
+                <div class="nav-item">运行容器</div>
+              </aside>
+              <section class="content">
+                <div class="content-head">
+                  <div>
+                    <div class="eyebrow">Step 3</div>
+                    <h2>定义关系</h2>
+                    <div class="hint">确认系统识别的主外键关系。关系会影响快速问数的 JOIN 质量，可跳过后再补充。</div>
+                  </div>
+                  <div class="stepper">
+                    <div class="step done"><span class="dot">✓</span><span>连接</span></div>
+                    <div class="step done"><span class="dot">✓</span><span>选择表</span></div>
+                    <div class="step current"><span class="dot">3</span><span>关系</span></div>
+                  </div>
+                </div>
+                <div class="panel">
+                  <div class="panel-head">
+                    <div class="panel-title">关系建议</div>
+                    <div class="toolbar"><button class="btn">跳过关系</button><button class="btn primary">完成配置</button></div>
+                  </div>
+                  <div class="split">
+                    <div class="relation-list">
+                      <div class="relation-row"><div><div class="relation-title">orders.customer_id → customers.id</div><div class="relation-sub">置信度 98% · 一对多 · 来源字段名匹配</div></div><span class="tag">已确认</span></div>
+                      <div class="relation-row"><div><div class="relation-title">orders.product_id → products.id</div><div class="relation-sub">置信度 94% · 多对一 · 采样值匹配</div></div><span class="tag">已确认</span></div>
+                      <div class="relation-row"><div><div class="relation-title">products.category_id → categories.id</div><div class="relation-sub">未选择 categories，暂不创建</div></div><span class="tag">跳过</span></div>
+                    </div>
+                    <aside class="side-card">
+                      <h3>完成后进入数据模型</h3>
+                      <p>系统将生成 3 个语义模型、2 条关系，并自动进入数据模型管理页面。</p>
+                      <p>需要快速问数的模型可在模型详情中打开“快速问数”标签，左侧会自动生成快速问数文件夹。</p>
+                      <button class="btn primary" style="width:100%">完成配置</button>
+                    </aside>
+                  </div>
+                  <div class="footer-actions">
+                    <button class="btn">上一步</button>
+                    <div class="toolbar"><button class="btn">稍后补充</button><button class="btn primary">完成配置</button></div>
+                  </div>
+                </div>
+              </section>
+            </div>
+          </div>
+        </article>
+      </section>
+    </main>
+  </body>
+</html>

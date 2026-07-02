@@ -1,0 +1,487 @@
+services:
+  postgres:
+    image: ${POSTGRES_IMAGE:-postgres:15}
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-wren}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-wren}
+      POSTGRES_DB: ${POSTGRES_DB:-wren}
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "pg_isready -U ${POSTGRES_USER:-wren} -d ${POSTGRES_DB:-wren}",
+        ]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  qdrant:
+    image: ${QDRANT_IMAGE:-qdrant/qdrant:v1.15.0}
+    restart: unless-stopped
+    ports:
+      - "${QDRANT_PORT:-6333}:6333"
+    volumes:
+      - qdrant-data:/qdrant/storage
+
+  core-api:
+    image: ${CORE_API_IMAGE:-wren-askdata-core-api:latest}
+    build:
+      context: ../..
+      dockerfile: apps/core-api/Dockerfile
+      args:
+        HTTP_PROXY: ""
+        HTTPS_PROXY: ""
+        ALL_PROXY: ""
+        http_proxy: ""
+        https_proxy: ""
+        all_proxy: ""
+    restart: unless-stopped
+    environment:
+      WREN_DEFAULT_DATA_SOURCE: duckdb
+      WREN_DEFAULT_MANIFEST: ${WREN_DEFAULT_MANIFEST:-{"catalog":"wren","schema":"public","models":[]}}
+      WREN_DEFAULT_CONNECTION_INFO: ${WREN_DEFAULT_CONNECTION_INFO:-{"url":"/","format":"csv"}}
+      WREN_METADATA_ENDPOINT: http://metadata-service:8090
+      WREN_METADATA_SERVICE_TOKEN: ${WREN_METADATA_SERVICE_TOKEN:-local-dev-metadata-token}
+      WREN_MAX_QUERY_LIMIT: ${WREN_MAX_QUERY_LIMIT:-1000}
+      HTTP_PROXY: ""
+      HTTPS_PROXY: ""
+      ALL_PROXY: ""
+      http_proxy: ""
+      https_proxy: ""
+      all_proxy: ""
+      NO_PROXY: localhost,127.0.0.1,postgres,qdrant,metadata-service,core-api,web,ask,goose
+      no_proxy: localhost,127.0.0.1,postgres,qdrant,metadata-service,core-api,web,ask,goose
+    ports:
+      - "${CORE_API_PORT:-8000}:8000"
+    depends_on:
+      metadata-service:
+        condition: service_healthy
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://localhost:8000/health', timeout=2)",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+
+  metadata-service:
+    image: ${METADATA_SERVICE_IMAGE:-wren-askdata-metadata-service:latest}
+    build:
+      context: ../..
+      dockerfile: apps/metadata-service/Dockerfile
+      args:
+        HTTP_PROXY: ""
+        HTTPS_PROXY: ""
+        ALL_PROXY: ""
+        http_proxy: ""
+        https_proxy: ""
+        all_proxy: ""
+    restart: unless-stopped
+    environment:
+      WREN_METADATA_SERVICE_TOKEN: ${WREN_METADATA_SERVICE_TOKEN:-local-dev-metadata-token}
+      METADATA_DATABASE_URL: ${METADATA_DATABASE_URL:-postgresql://wren:wren@postgres:5432/wren}
+      HTTP_PROXY: ""
+      HTTPS_PROXY: ""
+      ALL_PROXY: ""
+      http_proxy: ""
+      https_proxy: ""
+      all_proxy: ""
+      NO_PROXY: ${NO_PROXY:-localhost,127.0.0.1,postgres,qdrant,metadata-service,core-api,web,ask,goose,goose-manager,askone-mcp-server}
+      no_proxy: ${no_proxy:-localhost,127.0.0.1,postgres,qdrant,metadata-service,core-api,web,ask,goose,goose-manager,askone-mcp-server}
+    ports:
+      - "${METADATA_SERVICE_PORT:-8090}:8090"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://localhost:8090/health', timeout=2)",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+
+  goose:
+    image: ${GOOSE_RUNTIME_IMAGE:-wren-askdata-goose:latest}
+    build:
+      context: ../..
+      dockerfile: apps/goose-runtime/Dockerfile
+      additional_contexts:
+        goose_source: ${GOOSE_SOURCE_CONTEXT:-../../goose-v1.39.0}
+      args:
+        GOOSE_VERSION: ${GOOSE_VERSION:-1.39.0}
+        RUST_VERSION: ${GOOSE_RUST_VERSION:-1.92}
+        CARGO_BUILD_OFFLINE: ${GOOSE_CARGO_BUILD_OFFLINE:-false}
+        GOOSE_RUNTIME_INCLUDE_GIT: ${GOOSE_RUNTIME_INCLUDE_GIT:-false}
+        GOOSE_RUNTIME_INCLUDE_PYTHON_PACKAGING: ${GOOSE_RUNTIME_INCLUDE_PYTHON_PACKAGING:-false}
+        HTTP_PROXY: ""
+        HTTPS_PROXY: ""
+        ALL_PROXY: ""
+        http_proxy: ""
+        https_proxy: ""
+        all_proxy: ""
+    restart: unless-stopped
+    environment:
+      PORT: ${GOOSE_PORT:-3100}
+      ASKONE_EXECUTION_MCP_PORT: ${ASKONE_EXECUTION_MCP_PORT:-3310}
+      ASKONE_WEB_MCP_ENDPOINT: http://web:3000/api/internal/mcp
+      ASKONE_WEB_ARTIFACT_ENDPOINT: http://web:3000/api/internal/artifacts/register
+      INTERNAL_MCP_TOKEN: ${INTERNAL_MCP_TOKEN:-local-dev-mcp-token}
+      ASKDATA_ARTIFACTS_DIR: /workspace/.askone-artifacts
+      ASKDATA_REGISTERED_ARTIFACT_DIR: /data/askone-registered-artifacts
+      ASKDATA_WORKSPACE_ROOT: /workspace
+      ASKDATA_EXECUTION_SOURCE: goose-project-container
+      ASKDATA_PYTHON_TIMEOUT_MS: ${ASKDATA_PYTHON_TIMEOUT_MS:-900000}
+      ASKDATA_ARTIFACT_DOWNLOAD_TIMEOUT_MS: ${ASKDATA_ARTIFACT_DOWNLOAD_TIMEOUT_MS:-900000}
+      GOOSE_PROVIDER: ${GOOSE_PROVIDER:-openai}
+      GOOSE_MODEL: ${GOOSE_MODEL:-${GENERATION_MODEL:-gpt-4.1-mini}}
+      GOOSE_CONTEXT_STRATEGY: summarize
+      GOOSE_AUTO_COMPACT_THRESHOLD: "0.7"
+      GOOSE_DISABLE_SESSION_NAMING: "true"
+      GOOSE_BUILTINS: ${GOOSE_SERVICE_BUILTINS:-skills}
+      GOOSE_SERVE_DISABLE_DEFAULT_BUILTINS: "true"
+      OPENAI_BASE_URL: ${OPENAI_BASE_URL:-${ANTHROPIC_BASE_URL:-}}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      ANTHROPIC_BASE_URL: ${ANTHROPIC_BASE_URL:-}
+      ANTHROPIC_MODEL: ${ANTHROPIC_MODEL:-}
+      MINIMAX_API_KEY: ${MINIMAX_API_KEY:-}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-${ANTHROPIC_API_KEY:-${MINIMAX_API_KEY:-}}}
+      GENERATION_MODEL: ${GENERATION_MODEL:-gpt-4.1-mini}
+      HTTP_PROXY: ""
+      HTTPS_PROXY: ""
+      ALL_PROXY: ""
+      http_proxy: ""
+      https_proxy: ""
+      all_proxy: ""
+      NO_PROXY: ${NO_PROXY:-localhost,127.0.0.1,postgres,qdrant,metadata-service,core-api,web,ask,goose,goose-manager,askone-mcp-server}
+      no_proxy: ${no_proxy:-localhost,127.0.0.1,postgres,qdrant,metadata-service,core-api,web,ask,goose,goose-manager,askone-mcp-server}
+    ports:
+      - "${GOOSE_PORT:-3100}:3100"
+    volumes:
+      - goose-native-data:/home/goose/.local/share/goose
+      - goose-native-config:/home/goose/.config/goose
+      - askone-artifacts:/data
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:3100/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+
+  ask:
+    image: ${GOOSE_RUNTIME_IMAGE:-wren-askdata-goose:latest}
+    restart: unless-stopped
+    mem_limit: ${ASK_SERVICE_MEMORY_BYTES:-8589934592}
+    pids_limit: ${ASK_SERVICE_PIDS_LIMIT:-512}
+    environment:
+      PORT: 3100
+      ASKONE_EXECUTION_MCP_ENABLED: "false"
+      GOOSE_BUILTINS: ""
+      GOOSE_SERVE_DISABLE_DEFAULT_BUILTINS: "true"
+      ASKDATA_SESSION_ID: ask-lite-service
+      ASKDATA_RUNTIME_KEY: ask-lite-service
+      ASKDATA_EXECUTION_SOURCE: ask-lite-service
+      ASKDATA_ARTIFACTS_DIR: /tmp/ask-lite-artifacts
+      GOOSE_PROVIDER: ${GOOSE_PROVIDER:-openai}
+      GOOSE_MODEL: ${GOOSE_MODEL:-${GENERATION_MODEL:-gpt-4.1-mini}}
+      GOOSE_CONTEXT_STRATEGY: summarize
+      GOOSE_AUTO_COMPACT_THRESHOLD: "0.7"
+      GOOSE_DISABLE_SESSION_NAMING: "true"
+      OPENAI_BASE_URL: ${OPENAI_BASE_URL:-${ANTHROPIC_BASE_URL:-}}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      ANTHROPIC_BASE_URL: ${ANTHROPIC_BASE_URL:-}
+      ANTHROPIC_MODEL: ${ANTHROPIC_MODEL:-}
+      MINIMAX_API_KEY: ${MINIMAX_API_KEY:-}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-${ANTHROPIC_API_KEY:-${MINIMAX_API_KEY:-}}}
+      GENERATION_MODEL: ${GENERATION_MODEL:-gpt-4.1-mini}
+      HTTP_PROXY: ""
+      HTTPS_PROXY: ""
+      ALL_PROXY: ""
+      http_proxy: ""
+      https_proxy: ""
+      all_proxy: ""
+      NO_PROXY: ${NO_PROXY:-localhost,127.0.0.1,postgres,qdrant,metadata-service,core-api,web,ask,goose,goose-manager,askone-mcp-server}
+      no_proxy: ${no_proxy:-localhost,127.0.0.1,postgres,qdrant,metadata-service,core-api,web,ask,goose,goose-manager,askone-mcp-server}
+    ports:
+      - "${ASK_SERVICE_PORT:-3110}:3100"
+    volumes:
+      - ask-native-data:/home/goose/.local/share/goose
+      - ask-native-config:/home/goose/.config/goose
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:3100/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+
+  askone-mcp-server:
+    image: ${ASKONE_MCP_SERVER_IMAGE:-wren-askdata-askone-mcp-server:latest}
+    build:
+      context: ../../apps/askone-mcp-server
+      dockerfile: Dockerfile
+      args:
+        HTTP_PROXY: ""
+        HTTPS_PROXY: ""
+        ALL_PROXY: ""
+        http_proxy: ""
+        https_proxy: ""
+        all_proxy: ""
+    restart: unless-stopped
+    environment:
+      PORT: ${ASKONE_MCP_SERVER_PORT:-3300}
+      ASKONE_WEB_MCP_ENDPOINT: http://web:3000/api/internal/mcp
+      ASKONE_WEB_ARTIFACT_ENDPOINT: http://web:3000/api/internal/artifacts/register
+      INTERNAL_MCP_TOKEN: ${INTERNAL_MCP_TOKEN:-local-dev-mcp-token}
+      ASKDATA_PYTHON_TIMEOUT_MS: ${ASKDATA_PYTHON_TIMEOUT_MS:-900000}
+      ASKDATA_ARTIFACT_DOWNLOAD_TIMEOUT_MS: ${ASKDATA_ARTIFACT_DOWNLOAD_TIMEOUT_MS:-900000}
+      ASKDATA_ARTIFACTS_DIR: /data/askone-runtime-artifacts
+      ASKDATA_REGISTERED_ARTIFACT_DIR: /data/askone-registered-artifacts
+      HTTP_PROXY: ""
+      HTTPS_PROXY: ""
+      ALL_PROXY: ""
+      http_proxy: ""
+      https_proxy: ""
+      all_proxy: ""
+      NO_PROXY: ${NO_PROXY:-localhost,127.0.0.1,postgres,qdrant,metadata-service,core-api,web,ask,goose,goose-manager,askone-mcp-server}
+      no_proxy: ${no_proxy:-localhost,127.0.0.1,postgres,qdrant,metadata-service,core-api,web,ask,goose,goose-manager,askone-mcp-server}
+    ports:
+      - "${ASKONE_MCP_SERVER_PORT:-3300}:3300"
+    volumes:
+      - askone-artifacts:/data
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:3300/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+
+  goose-manager:
+    image: ${GOOSE_MANAGER_IMAGE:-wren-askdata-goose-manager:latest}
+    build:
+      context: ../../apps/goose-manager
+      dockerfile: Dockerfile
+      args:
+        HTTP_PROXY: ""
+        HTTPS_PROXY: ""
+        ALL_PROXY: ""
+        http_proxy: ""
+        https_proxy: ""
+        all_proxy: ""
+    restart: unless-stopped
+    environment:
+      PORT: ${GOOSE_MANAGER_PORT:-3200}
+      DOCKER_SOCKET: /var/run/docker.sock
+      GOOSE_RUNTIME_IMAGE: ${GOOSE_RUNTIME_IMAGE:-wren-askdata-goose:latest}
+      GOOSE_MANAGER_NODE_KEY: ${GOOSE_MANAGER_NODE_KEY:-default}
+      GOOSE_MANAGER_NODE_LABEL: ${GOOSE_MANAGER_NODE_LABEL:-本地运行节点}
+      DOCKER_NETWORK: ${DOCKER_NETWORK:-wren-askdata_default}
+      ASKONE_EXECUTION_MCP_PORT: ${ASKONE_EXECUTION_MCP_PORT:-3310}
+      ASKONE_WEB_MCP_ENDPOINT: http://web:3000/api/internal/mcp
+      ASKONE_WEB_ARTIFACT_ENDPOINT: http://web:3000/api/internal/artifacts/register
+      INTERNAL_MCP_TOKEN: ${INTERNAL_MCP_TOKEN:-local-dev-mcp-token}
+      ASKDATA_REGISTERED_ARTIFACT_DIR: /data/askone-registered-artifacts
+      ASKONE_ARTIFACTS_VOLUME: ${ASKONE_ARTIFACTS_VOLUME:-wren-askdata_askone-artifacts}
+      GOOSE_IDLE_TIMEOUT_MS: ${GOOSE_IDLE_TIMEOUT_MS:-1800000}
+      GOOSE_PREWARM_IDLE_TIMEOUT_MS: ${GOOSE_PREWARM_IDLE_TIMEOUT_MS:-300000}
+      GOOSE_WARM_POOL_ENABLED: ${GOOSE_WARM_POOL_ENABLED:-true}
+      GOOSE_MAX_CONTAINERS_PER_USER: ${GOOSE_MAX_CONTAINERS_PER_USER:-0}
+      GOOSE_RUNTIME_MEMORY_BYTES: ${GOOSE_RUNTIME_MEMORY_BYTES:-8589934592}
+      GOOSE_RUNTIME_PIDS_LIMIT: ${GOOSE_RUNTIME_PIDS_LIMIT:-512}
+      GOOSE_RUNTIME_LOG_ERROR_ACTIVE_MS: ${GOOSE_RUNTIME_LOG_ERROR_ACTIVE_MS:-300000}
+      ASK_PLUS_GOOSE_BUILTINS: ${ASK_PLUS_GOOSE_BUILTINS:-skills}
+      GOOSE_SERVE_DISABLE_DEFAULT_BUILTINS: "true"
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      ANTHROPIC_BASE_URL: ${ANTHROPIC_BASE_URL:-}
+      ANTHROPIC_MODEL: ${ANTHROPIC_MODEL:-}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      MINIMAX_API_KEY: ${MINIMAX_API_KEY:-}
+      GENERATION_MODEL: ${GENERATION_MODEL:-gpt-4.1-mini}
+      HTTP_PROXY: ""
+      HTTPS_PROXY: ""
+      ALL_PROXY: ""
+      http_proxy: ""
+      https_proxy: ""
+      all_proxy: ""
+      NO_PROXY: ${NO_PROXY:-localhost,127.0.0.1,postgres,qdrant,metadata-service,core-api,web,ask,goose,goose-manager,askone-mcp-server}
+      no_proxy: ${no_proxy:-localhost,127.0.0.1,postgres,qdrant,metadata-service,core-api,web,ask,goose,goose-manager,askone-mcp-server}
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+    ports:
+      - "${GOOSE_MANAGER_PORT:-3200}:3200"
+    depends_on:
+      goose:
+        condition: service_healthy
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://localhost:3200/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+
+  docling-parser:
+    profiles: ["reserved-docling"]
+    image: ${DOCLING_PARSER_IMAGE:-wren-askdata-docling-parser:latest}
+    restart: unless-stopped
+    environment:
+      PORT: 3400
+      ASKDATA_ARTIFACT_DIR: /data/askone-registered-artifacts
+      ATTACHMENT_PARSER_TOKEN: ${INTERNAL_MCP_TOKEN:-local-dev-mcp-token}
+      DOCLING_PARSER_WORKERS: ${DOCLING_PARSER_WORKERS:-2}
+      DOCLING_PARSER_IMAGE_WORKERS: ${DOCLING_PARSER_IMAGE_WORKERS:-1}
+      DOCLING_PARSER_TIMEOUT_SECONDS: ${DOCLING_PARSER_TIMEOUT_SECONDS:-900}
+      DOCLING_PARSER_MAX_MARKDOWN_CHARS: ${DOCLING_PARSER_MAX_MARKDOWN_CHARS:-60000}
+      DOCLING_PARSER_ENGINE: ${DOCLING_PARSER_ENGINE:-docling}
+      OMP_NUM_THREADS: ${DOCLING_PARSER_OMP_THREADS:-2}
+      HTTP_PROXY: ""
+      HTTPS_PROXY: ""
+      ALL_PROXY: ""
+      http_proxy: ""
+      https_proxy: ""
+      all_proxy: ""
+      NO_PROXY: ${NO_PROXY:-localhost,127.0.0.1,postgres,qdrant,metadata-service,core-api,web,goose,goose-manager,askone-mcp-server,docling-parser}
+      no_proxy: ${no_proxy:-localhost,127.0.0.1,postgres,qdrant,metadata-service,core-api,web,goose,goose-manager,askone-mcp-server,docling-parser}
+    ports:
+      - "${DOCLING_PARSER_PORT:-3400}:3400"
+    volumes:
+      - askone-artifacts:/data
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:3400/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+
+  web:
+    image: ${WEB_IMAGE:-wren-askdata-web:latest}
+    build:
+      context: ../../apps/web
+      dockerfile: Dockerfile
+      args:
+        HTTP_PROXY: ""
+        HTTPS_PROXY: ""
+        ALL_PROXY: ""
+        http_proxy: ""
+        https_proxy: ""
+        all_proxy: ""
+    restart: unless-stopped
+    environment:
+      DB_TYPE: ${DB_TYPE:-pg}
+      PG_URL: ${PG_URL:-postgres://wren:wren@postgres:5432/wren}
+      WREN_ENGINE_ENDPOINT: http://core-api:8000
+      WREN_CORE_API_ENDPOINT: http://core-api:8000
+      WREN_METADATA_ENDPOINT: http://metadata-service:8090
+      WREN_METADATA_SERVICE_TOKEN: ${WREN_METADATA_SERVICE_TOKEN:-local-dev-metadata-token}
+      IBIS_SERVER_ENDPOINT: http://core-api:8000
+      GENERATION_MODEL: ${GENERATION_MODEL:-gpt-4.1-mini}
+      WREN_UI_VERSION: ${WREN_UI_VERSION:-local}
+      WREN_ENGINE_VERSION: ${WREN_ENGINE_VERSION:-core-api-local}
+      WREN_PRODUCT_VERSION: ${WREN_PRODUCT_VERSION:-askdata-local}
+      GOOSE_PROVIDER: ${GOOSE_PROVIDER:-openai}
+      OPENAI_BASE_URL: ${OPENAI_BASE_URL:-${ANTHROPIC_BASE_URL:-}}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-${ANTHROPIC_API_KEY:-${MINIMAX_API_KEY:-}}}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      ANTHROPIC_BASE_URL: ${ANTHROPIC_BASE_URL:-}
+      ANTHROPIC_MODEL: ${ANTHROPIC_MODEL:-}
+      MINIMAX_API_KEY: ${MINIMAX_API_KEY:-}
+      GOOSE_API_ENDPOINT: http://goose:3100
+      GOOSE_MANAGER_ENDPOINT: http://goose-manager:3200
+      GOOSE_MANAGER_ENDPOINTS: ${GOOSE_MANAGER_ENDPOINTS:-}
+      GOOSE_RUNTIME_ACCESS_MODE: ${GOOSE_RUNTIME_ACCESS_MODE:-manager-proxy}
+      ASKONE_MCP_SERVER_URL: http://askone-mcp-server:3300/mcp
+      ASK_NATIVE_GOOSE_API_ENDPOINT: http://ask:3100
+      ASK_NATIVE_MCP_URL: http://askone-mcp-server:3300/mcp
+      ASK_NATIVE_GOOSE_SESSION_SYSTEM_PROMPT: ${ASK_NATIVE_GOOSE_SESSION_SYSTEM_PROMPT:-true}
+      ASK_NATIVE_ACP_REQUEST_TIMEOUT_MS: ${ASK_NATIVE_ACP_REQUEST_TIMEOUT_MS:-900000}
+      ASK_NATIVE_ACP_FIRST_ACTIVITY_TIMEOUT_MS: ${ASK_NATIVE_ACP_FIRST_ACTIVITY_TIMEOUT_MS:-900000}
+      ASK_NATIVE_MAX_CONCURRENT_REQUESTS: ${ASK_NATIVE_MAX_CONCURRENT_REQUESTS:-4}
+      ASK_PLUS_EXECUTION_IN_GOOSE: ${ASK_PLUS_EXECUTION_IN_GOOSE:-true}
+      ASK_PLUS_RUNTIME_SCOPE: ${ASK_PLUS_RUNTIME_SCOPE:-user_project}
+      ASK_PLUS_EXTERNAL_MCP_MODE: ${ASK_PLUS_EXTERNAL_MCP_MODE:-proxy}
+      ASKONE_EXECUTION_MCP_PORT: ${ASKONE_EXECUTION_MCP_PORT:-3310}
+      ASKDATA_MCP_ENDPOINT: http://web:3000/api/internal/mcp
+      ASK_PLUS_PREWARM_ON_SESSION_CREATE: ${ASK_PLUS_PREWARM_ON_SESSION_CREATE:-true}
+      ASK_PLUS_GOOSE_SESSION_SYSTEM_PROMPT: ${ASK_PLUS_GOOSE_SESSION_SYSTEM_PROMPT:-true}
+      ASK_PLUS_ACP_CONNECTION_REUSE: ${ASK_PLUS_ACP_CONNECTION_REUSE:-false}
+      ASK_PLUS_ACP_CLIENT_IDLE_MS: ${ASK_PLUS_ACP_CLIENT_IDLE_MS:-300000}
+      ASK_PLUS_ACP_SESSION_DB_BUSY_RETRIES: ${ASK_PLUS_ACP_SESSION_DB_BUSY_RETRIES:-5}
+      ASK_PLUS_ACP_SESSION_DB_BUSY_RETRY_MS: ${ASK_PLUS_ACP_SESSION_DB_BUSY_RETRY_MS:-250}
+      ASK_PLUS_ACP_REQUEST_TIMEOUT_MS: ${ASK_PLUS_ACP_REQUEST_TIMEOUT_MS:-900000}
+      ASK_PLUS_ACP_FIRST_ACTIVITY_TIMEOUT_MS: ${ASK_PLUS_ACP_FIRST_ACTIVITY_TIMEOUT_MS:-900000}
+      ASK_PLUS_ACP_LONG_ANALYSIS_TIMEOUT_MS: ${ASK_PLUS_ACP_LONG_ANALYSIS_TIMEOUT_MS:-900000}
+      ASK_PLUS_ACP_LONG_ANALYSIS_FIRST_ACTIVITY_TIMEOUT_MS: ${ASK_PLUS_ACP_LONG_ANALYSIS_FIRST_ACTIVITY_TIMEOUT_MS:-900000}
+      ASK_PLUS_ACP_PPT_MASTER_TIMEOUT_MS: ${ASK_PLUS_ACP_PPT_MASTER_TIMEOUT_MS:-900000}
+      ASK_PLUS_ACP_PPT_MASTER_FIRST_ACTIVITY_TIMEOUT_MS: ${ASK_PLUS_ACP_PPT_MASTER_FIRST_ACTIVITY_TIMEOUT_MS:-900000}
+      ASKDATA_GOOSE_ATTACHMENT_DOWNLOAD_TIMEOUT_MS: ${ASKDATA_GOOSE_ATTACHMENT_DOWNLOAD_TIMEOUT_MS:-900000}
+      ASK_PLUS_IDLE_TIMEOUT_MS: ${ASK_PLUS_IDLE_TIMEOUT_MS:-1800000}
+      ASK_PLUS_RUNTIME_MEMORY_BYTES: ${ASK_PLUS_RUNTIME_MEMORY_BYTES:-8589934592}
+      ASK_PLUS_RUNTIME_IDLE_TIMEOUT_MS: ${ASK_PLUS_RUNTIME_IDLE_TIMEOUT_MS:-1800000}
+      ASK_PLUS_RUNTIME_PREWARM_IDLE_TIMEOUT_MS: ${ASK_PLUS_RUNTIME_PREWARM_IDLE_TIMEOUT_MS:-300000}
+      ASKDATA_ARTIFACT_DIR: /data/askone-registered-artifacts
+      ATTACHMENT_PARSER_ENDPOINT: ${ATTACHMENT_PARSER_ENDPOINT:-}
+      ATTACHMENT_DOCLING_ENABLED: ${ATTACHMENT_DOCLING_ENABLED:-false}
+      ATTACHMENT_PARSER_TOKEN: ${INTERNAL_MCP_TOKEN:-local-dev-mcp-token}
+      ATTACHMENT_PARSER_DIRECT_WAIT_MS: ${ATTACHMENT_PARSER_DIRECT_WAIT_MS:-300000}
+      INTERNAL_MCP_TOKEN: ${INTERNAL_MCP_TOKEN:-local-dev-mcp-token}
+      MCP_CONTEXT_TOKEN_SECRET: ${MCP_CONTEXT_TOKEN_SECRET:-${INTERNAL_MCP_TOKEN:-local-dev-mcp-token}}
+      NEXT_PUBLIC_GOOSE_API_ENDPOINT: http://localhost:${GOOSE_PORT:-3100}
+      USER_UUID: ${USER_UUID:-local-dev}
+      BOOTSTRAP_ADMIN_USERNAME: ${BOOTSTRAP_ADMIN_USERNAME:-admin}
+      BOOTSTRAP_ADMIN_PASSWORD: ${BOOTSTRAP_ADMIN_PASSWORD:-admin123456}
+      BOOTSTRAP_ADMIN_NAME: ${BOOTSTRAP_ADMIN_NAME:-Local Admin}
+      AUTH_COOKIE_SECURE: ${AUTH_COOKIE_SECURE:-false}
+      POSTHOG_API_KEY: ${POSTHOG_API_KEY:-}
+      POSTHOG_HOST: ${POSTHOG_HOST:-}
+      TELEMETRY_ENABLED: ${TELEMETRY_ENABLED:-false}
+      NEXT_PUBLIC_USER_UUID: ${USER_UUID:-local-dev}
+      NEXT_PUBLIC_POSTHOG_API_KEY: ${POSTHOG_API_KEY:-}
+      NEXT_PUBLIC_POSTHOG_HOST: ${POSTHOG_HOST:-}
+      NEXT_PUBLIC_TELEMETRY_ENABLED: ${TELEMETRY_ENABLED:-false}
+      EXPERIMENTAL_ENGINE_RUST_VERSION: ${EXPERIMENTAL_ENGINE_RUST_VERSION:-true}
+      HTTP_PROXY: ""
+      HTTPS_PROXY: ""
+      ALL_PROXY: ""
+      http_proxy: ""
+      https_proxy: ""
+      all_proxy: ""
+      NO_PROXY: localhost,127.0.0.1,postgres,qdrant,metadata-service,core-api,web,ask,goose,goose-manager,askone-mcp-server
+      no_proxy: localhost,127.0.0.1,postgres,qdrant,metadata-service,core-api,web,ask,goose,goose-manager,askone-mcp-server
+    ports:
+      - "${WEB_PORT:-3000}:3000"
+    volumes:
+      - askone-artifacts:/data
+    depends_on:
+      postgres:
+        condition: service_healthy
+      core-api:
+        condition: service_healthy
+      goose:
+        condition: service_healthy
+      ask:
+        condition: service_healthy
+      goose-manager:
+        condition: service_healthy
+      askone-mcp-server:
+        condition: service_healthy
+
+volumes:
+  postgres-data:
+  qdrant-data:
+  goose-native-data:
+  goose-native-config:
+  ask-native-data:
+  ask-native-config:
+  askone-artifacts:

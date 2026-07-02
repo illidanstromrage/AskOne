@@ -1,0 +1,27 @@
+services:
+  goose:
+    profiles: ["runtime-node-only"]
+
+  goose-manager:
+    profiles: ["runtime-node-only"]
+
+  web:
+    environment:
+      ASK_NATIVE_GOOSE_API_ENDPOINT: ${ASK_NATIVE_GOOSE_API_ENDPOINT:-http://ask:3100}
+      GOOSE_API_ENDPOINT: ${GOOSE_API_ENDPOINT:?set to http://<runtime-node-ip>:3100}
+      GOOSE_MANAGER_ENDPOINT: ${GOOSE_MANAGER_ENDPOINT:?set to http://<runtime-node-ip>:3200}
+      GOOSE_MANAGER_ENDPOINTS: ${GOOSE_MANAGER_ENDPOINTS:-}
+      ATTACHMENT_PARSER_ENDPOINT: ${ATTACHMENT_PARSER_ENDPOINT:-}
+      ATTACHMENT_DOCLING_ENABLED: ${ATTACHMENT_DOCLING_ENABLED:-false}
+      NEXT_PUBLIC_GOOSE_API_ENDPOINT: ${NEXT_PUBLIC_GOOSE_API_ENDPOINT:-}
+      NO_PROXY: ${NO_PROXY:-localhost,127.0.0.1,postgres,qdrant,metadata-service,core-api,web,ask,askone-mcp-server}
+      no_proxy: ${no_proxy:-localhost,127.0.0.1,postgres,qdrant,metadata-service,core-api,web,ask,askone-mcp-server}
+    depends_on: !override
+      postgres:
+        condition: service_healthy
+      core-api:
+        condition: service_healthy
+      ask:
+        condition: service_healthy
+      askone-mcp-server:
+        condition: service_healthy

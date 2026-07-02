@@ -1,0 +1,15 @@
+<svg width="64" height="64" viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="metal-mark" x1="18%" y1="8%" x2="82%" y2="92%">
+      <stop stop-color="#151513" offset="0%"/>
+      <stop stop-color="#4a4742" offset="100%"/>
+    </linearGradient>
+    <linearGradient id="brand-dot" x1="138" y1="138" x2="160" y2="160" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#2F7DFF"/>
+      <stop offset="100%" stop-color="#155DFC"/>
+    </linearGradient>
+  </defs>
+  <rect x="18" y="18" width="164" height="164" rx="42" fill="url(#metal-mark)"/>
+  <path d="M55 145V55h27l18 49 18-49h27v90h-21V88l-17 45H93L76 88v57H55Z" fill="#FFFFFF"/>
+  <ellipse cx="148" cy="148" rx="11" ry="11" fill="url(#brand-dot)"/>
+</svg>

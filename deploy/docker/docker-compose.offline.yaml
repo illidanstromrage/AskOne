@@ -1,0 +1,42 @@
+services:
+  postgres:
+    pull_policy: never
+
+  qdrant:
+    pull_policy: never
+
+  core-api:
+    image: ${CORE_API_IMAGE:-wren-askdata-core-api:latest}
+    build: !reset null
+    pull_policy: never
+
+  metadata-service:
+    image: ${METADATA_SERVICE_IMAGE:-wren-askdata-metadata-service:latest}
+    build: !reset null
+    pull_policy: never
+
+  goose:
+    image: ${GOOSE_RUNTIME_IMAGE:-wren-askdata-goose:latest}
+    build: !reset null
+    pull_policy: never
+
+  askone-mcp-server:
+    image: ${ASKONE_MCP_SERVER_IMAGE:-wren-askdata-askone-mcp-server:latest}
+    build: !reset null
+    pull_policy: never
+
+  goose-manager:
+    image: ${GOOSE_MANAGER_IMAGE:-wren-askdata-goose-manager:latest}
+    build: !reset null
+    pull_policy: never
+
+  docling-parser:
+    profiles: ["reserved-docling"]
+    image: ${DOCLING_PARSER_IMAGE:-wren-askdata-docling-parser:latest}
+    build: !reset null
+    pull_policy: never
+
+  web:
+    image: ${WEB_IMAGE:-wren-askdata-web:latest}
+    build: !reset null
+    pull_policy: never

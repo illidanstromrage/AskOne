@@ -1,0 +1,138 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900" role="img" aria-labelledby="title desc">
+  <title id="title">AskOne 智能问数架构</title>
+  <desc id="desc">AskOne 智能问数由用户入口、AskOne 业务控制面、语义数据资产、MCP 能力层、Goose 运行面和治理存储组成。</desc>
+  <defs>
+    <style>
+      .bg { fill: #f7f8fb; }
+      .title { font: 700 38px "PingFang SC", "Microsoft YaHei", Arial, sans-serif; fill: #182033; }
+      .subtitle { font: 400 18px "PingFang SC", "Microsoft YaHei", Arial, sans-serif; fill: #667085; }
+      .section-title { font: 700 21px "PingFang SC", "Microsoft YaHei", Arial, sans-serif; fill: #1f2937; }
+      .node-title { font: 700 18px "PingFang SC", "Microsoft YaHei", Arial, sans-serif; fill: #172033; }
+      .node-text { font: 400 14px "PingFang SC", "Microsoft YaHei", Arial, sans-serif; fill: #516070; }
+      .tiny { font: 400 12px "PingFang SC", "Microsoft YaHei", Arial, sans-serif; fill: #667085; }
+      .pill-text { font: 700 15px "PingFang SC", "Microsoft YaHei", Arial, sans-serif; fill: #1f2937; }
+      .frame { fill: #ffffff; stroke: #d9dee8; stroke-width: 1.4; rx: 18; }
+      .control { fill: #edf6ff; stroke: #9bc5ef; }
+      .runtime { fill: #f1f8f1; stroke: #9fcb9d; }
+      .mcp { fill: #fff7e8; stroke: #e5bd6b; }
+      .data { fill: #f4f0ff; stroke: #b8a7ea; }
+      .store { fill: #fff0f1; stroke: #e1a3aa; }
+      .entry { fill: #eaf7f7; stroke: #8fc9ca; }
+      .box { rx: 12; stroke-width: 1.3; }
+      .arrow { fill: none; stroke: #6b7280; stroke-width: 2.2; marker-end: url(#arrow); }
+      .arrow-soft { fill: none; stroke: #9aa4b2; stroke-width: 1.8; marker-end: url(#arrow-soft); }
+      .dash { stroke-dasharray: 7 7; }
+    </style>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8.7" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#6b7280"/>
+    </marker>
+    <marker id="arrow-soft" viewBox="0 0 10 10" refX="8.7" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#9aa4b2"/>
+    </marker>
+  </defs>
+
+  <rect class="bg" x="0" y="0" width="1600" height="900"/>
+
+  <text class="title" x="80" y="72">AskOne 智能问数架构</text>
+  <text class="subtitle" x="80" y="104">AskOne 负责业务控制与治理，Goose 负责分析运行时；MCP 是能力边界，Artifact 是结果资产。</text>
+
+  <rect class="frame entry" x="70" y="150" width="210" height="590"/>
+  <text class="section-title" x="100" y="190">用户入口</text>
+  <rect class="box entry" x="100" y="225" width="150" height="76"/>
+  <text class="node-title" x="130" y="255">快速问数</text>
+  <text class="node-text" x="124" y="279">Ask</text>
+  <rect class="box entry" x="100" y="330" width="150" height="76"/>
+  <text class="node-title" x="124" y="360">分析助手</text>
+  <text class="node-text" x="129" y="384">Ask+</text>
+  <rect class="box entry" x="100" y="435" width="150" height="76"/>
+  <text class="node-title" x="125" y="465">看板报告</text>
+  <text class="node-text" x="122" y="489">Dashboard</text>
+  <rect class="box entry" x="100" y="540" width="150" height="76"/>
+  <text class="node-title" x="125" y="570">配置中心</text>
+  <text class="node-text" x="119" y="594">治理与策略</text>
+
+  <rect class="frame control" x="340" y="150" width="310" height="590"/>
+  <text class="section-title" x="374" y="190">AskOne 业务控制面</text>
+  <rect class="box control" x="374" y="225" width="242" height="65"/>
+  <text class="node-title" x="401" y="253">认证与项目权限</text>
+  <text class="node-text" x="402" y="276">用户 / 项目 / RBAC</text>
+  <rect class="box control" x="374" y="312" width="242" height="65"/>
+  <text class="node-title" x="416" y="340">会话管理</text>
+  <text class="node-text" x="397" y="363">session / message</text>
+  <rect class="box control" x="374" y="399" width="242" height="65"/>
+  <text class="node-title" x="416" y="427">执行记录</text>
+  <text class="node-text" x="415" y="450">ask_execution</text>
+  <rect class="box control" x="374" y="486" width="242" height="65"/>
+  <text class="node-title" x="416" y="514">Artifact 管理</text>
+  <text class="node-text" x="394" y="537">文件 / 图表 / PPT / Excel</text>
+  <rect class="box control" x="374" y="573" width="242" height="65"/>
+  <text class="node-title" x="416" y="601">工具策略审计</text>
+  <text class="node-text" x="400" y="624">policy / audit log</text>
+
+  <rect class="frame data" x="720" y="150" width="310" height="258"/>
+  <text class="section-title" x="754" y="190">语义与数据资产</text>
+  <rect class="box data" x="754" y="225" width="242" height="52"/>
+  <text class="pill-text" x="795" y="258">数据源 / Schema</text>
+  <rect class="box data" x="754" y="294" width="242" height="52"/>
+  <text class="pill-text" x="793" y="327">Manifest / 模型 / 字段</text>
+  <rect class="box data" x="754" y="363" width="242" height="52"/>
+  <text class="pill-text" x="779" y="396">业务口径 / SQL Pair</text>
+
+  <rect class="frame mcp" x="720" y="455" width="310" height="285"/>
+  <text class="section-title" x="754" y="495">AskOne MCP 能力层</text>
+  <rect class="box mcp" x="754" y="528" width="110" height="50"/>
+  <text class="pill-text" x="774" y="559">metadata</text>
+  <rect class="box mcp" x="886" y="528" width="110" height="50"/>
+  <text class="pill-text" x="923" y="559">query</text>
+  <rect class="box mcp" x="754" y="596" width="110" height="50"/>
+  <text class="pill-text" x="779" y="627">terms</text>
+  <rect class="box mcp" x="886" y="596" width="110" height="50"/>
+  <text class="pill-text" x="902" y="627">sql examples</text>
+  <rect class="box mcp" x="754" y="664" width="110" height="50"/>
+  <text class="pill-text" x="783" y="695">python</text>
+  <rect class="box mcp" x="886" y="664" width="110" height="50"/>
+  <text class="pill-text" x="919" y="695">office</text>
+
+  <rect class="frame runtime" x="1100" y="150" width="370" height="590"/>
+  <text class="section-title" x="1134" y="190">Goose 运行面</text>
+  <rect class="box runtime" x="1134" y="225" width="302" height="65"/>
+  <text class="node-title" x="1177" y="253">Runtime Container</text>
+  <text class="node-text" x="1160" y="276">用户 + 项目粒度复用</text>
+  <rect class="box runtime" x="1134" y="312" width="302" height="65"/>
+  <text class="node-title" x="1193" y="340">Goose Session</text>
+  <text class="node-text" x="1165" y="363">一个 Ask+ 会话一个 session</text>
+  <rect class="box runtime" x="1134" y="399" width="302" height="65"/>
+  <text class="node-title" x="1196" y="427">Tool Loop</text>
+  <text class="node-text" x="1158" y="450">上下文 / 工具编排 / 压缩</text>
+  <rect class="box runtime" x="1134" y="486" width="302" height="65"/>
+  <text class="node-title" x="1203" y="514">Skills</text>
+  <text class="node-text" x="1158" y="537">意图路由 / SQL 规范 / 产物</text>
+  <rect class="box runtime" x="1134" y="573" width="302" height="65"/>
+  <text class="node-title" x="1186" y="601">Sandbox</text>
+  <text class="node-text" x="1153" y="624">Python / Office / 临时文件</text>
+
+  <rect class="frame store" x="340" y="785" width="1130" height="70"/>
+  <text class="section-title" x="374" y="827">治理与存储</text>
+  <text class="node-text" x="540" y="827">Postgres：session / message / execution / artifact / audit</text>
+  <text class="node-text" x="990" y="827">Artifact Storage：local-fs / object storage</text>
+
+  <path class="arrow" d="M250 263 C295 263 305 258 374 258"/>
+  <path class="arrow" d="M250 368 C295 368 305 344 374 344"/>
+  <path class="arrow" d="M616 344 C662 344 674 279 754 279"/>
+  <path class="arrow" d="M616 431 C662 431 675 553 754 553"/>
+  <path class="arrow" d="M996 553 C1050 553 1065 431 1134 431"/>
+  <path class="arrow" d="M1134 344 C1074 344 1061 553 996 553"/>
+  <path class="arrow-soft" d="M875 455 L875 415"/>
+  <path class="arrow-soft" d="M875 408 L875 455"/>
+  <path class="arrow" d="M1285 638 C1285 705 1040 760 905 785"/>
+  <path class="arrow-soft" d="M495 638 L495 785"/>
+  <path class="arrow-soft" d="M1285 290 L1285 312"/>
+  <path class="arrow-soft" d="M1285 377 L1285 399"/>
+  <path class="arrow-soft" d="M1285 464 L1285 486"/>
+  <path class="arrow-soft" d="M1285 551 L1285 573"/>
+  <path class="arrow-soft dash" d="M616 605 C655 605 679 689 754 689"/>
+  <path class="arrow-soft dash" d="M996 689 C1046 689 1082 606 1134 606"/>
+
+  <rect x="1025" y="785" width="1" height="70" fill="#e1a3aa"/>
+  <text class="tiny" x="80" y="835">关键原则：数据权限在 AskOne；SQL 执行走 MCP；Goose session 只做运行时记忆；用户可见文件全部 artifact 化。</text>
+</svg>

@@ -1,0 +1,44 @@
+services:
+  postgres:
+    profiles: ["platform-node-only"]
+
+  qdrant:
+    profiles: ["platform-node-only"]
+
+  core-api:
+    profiles: ["platform-node-only"]
+
+  metadata-service:
+    profiles: ["platform-node-only"]
+
+  askone-mcp-server:
+    profiles: ["platform-node-only"]
+
+  ask:
+    profiles: ["platform-node-only"]
+
+  web:
+    profiles: ["platform-node-only"]
+
+  goose:
+    environment:
+      ASKONE_WEB_MCP_ENDPOINT: ${ASKONE_WEB_MCP_ENDPOINT:?set to http://<platform-node-ip>:3000/api/internal/mcp}
+      ASKONE_WEB_ARTIFACT_ENDPOINT: ${ASKONE_WEB_ARTIFACT_ENDPOINT:?set to http://<platform-node-ip>:3000/api/internal/artifacts/register}
+      NO_PROXY: ${NO_PROXY:-localhost,127.0.0.1,goose,goose-manager}
+      no_proxy: ${no_proxy:-localhost,127.0.0.1,goose,goose-manager}
+
+  goose-manager:
+    environment:
+      DOCKER_NETWORK: ${DOCKER_NETWORK:-askone-runtime_default}
+      GOOSE_MANAGER_NODE_KEY: ${GOOSE_MANAGER_NODE_KEY:-default}
+      GOOSE_MANAGER_NODE_LABEL: ${GOOSE_MANAGER_NODE_LABEL:-默认运行节点}
+      ASKONE_WEB_MCP_ENDPOINT: ${ASKONE_WEB_MCP_ENDPOINT:?set to http://<platform-node-ip>:3000/api/internal/mcp}
+      ASKONE_WEB_ARTIFACT_ENDPOINT: ${ASKONE_WEB_ARTIFACT_ENDPOINT:?set to http://<platform-node-ip>:3000/api/internal/artifacts/register}
+      NO_PROXY: ${NO_PROXY:-localhost,127.0.0.1,goose,goose-manager}
+      no_proxy: ${no_proxy:-localhost,127.0.0.1,goose,goose-manager}
+
+  docling-parser:
+    profiles: ["reserved-docling"]
+    environment:
+      NO_PROXY: ${NO_PROXY:-localhost,127.0.0.1,goose,goose-manager,docling-parser}
+      no_proxy: ${no_proxy:-localhost,127.0.0.1,goose,goose-manager,docling-parser}

@@ -1,0 +1,119 @@
+:root {
+  .make-color-variables();
+  --disabled: @disabled-color;
+  --portal-primary: #082766;
+  --portal-primary-hover: #061f52;
+  --portal-primary-soft: #eef5ff;
+  --portal-bg: #f4f7fb;
+  --portal-surface: #ffffff;
+  --portal-border: #d9e3f1;
+  --portal-border-strong: #b8c8dc;
+  --portal-text: #102033;
+  --portal-text-secondary: #5f6f86;
+  --portal-accent: #0e7bff;
+  --portal-accent-strong: #004ed8;
+  --portal-ink: #071c48;
+  --portal-ink-soft: #0d316f;
+  --portal-success: #009966;
+  --portal-card-shadow: 0 14px 34px rgba(8, 39, 102, 0.1);
+  --askone-app-bg: #f4f7fb;
+  --askone-sidebar-bg: #f7fbff;
+  --askone-panel-bg: #ffffff;
+  --askone-panel-subtle-bg: #f8fafc;
+  --askone-text-primary: #111827;
+  --askone-text-secondary: #475569;
+  --askone-text-muted: #64748b;
+  --askone-border: #d7dee8;
+  --askone-border-subtle: #e5eaf1;
+  --askone-accent: #155dfc;
+  --askone-accent-soft: #edf4ff;
+  --askone-teal: #0f766e;
+  --askone-teal-soft: #e8f6f4;
+  --askone-amber: #b7791f;
+  --askone-amber-soft: #fff6e6;
+  --askone-success: #1f9d55;
+  --askone-warning: #c47f00;
+  --askone-danger: #c2413b;
+  --askone-radius-control: 6px;
+  --askone-radius-panel: 8px;
+  --askone-shadow-panel: 0 8px 24px rgba(31, 41, 55, 0.07);
+}
+
+body {
+  min-width: 360px;
+  background: #f4f7fb;
+  color: var(--askone-text-primary);
+}
+
+.ant-card {
+  border-radius: var(--askone-radius-panel);
+  border-color: var(--askone-border-subtle);
+  box-shadow: none;
+}
+
+.ant-btn-primary {
+  background: var(--portal-primary);
+  border-color: var(--portal-primary);
+  box-shadow: none;
+
+  &:hover,
+  &:focus {
+    background: var(--portal-primary-hover);
+    border-color: var(--portal-primary-hover);
+  }
+}
+
+.ant-tag-blue {
+  color: #0753c9;
+  background: #eaf3ff;
+  border-color: #bfdcff;
+}
+
+.ant-input,
+.ant-input-affix-wrapper,
+.ant-select-selector {
+  border-radius: 10px !important;
+}
+
+.portal-page {
+  width: min(100% - 48px, 1080px);
+  margin: 32px auto;
+}
+
+.portal-panel {
+  background: var(--portal-surface);
+  border: 1px solid var(--portal-border);
+  border-radius: 20px;
+  box-shadow: var(--portal-card-shadow);
+}
+
+.askone-page-panel {
+  background: var(--askone-panel-bg);
+  border: 1px solid var(--askone-border-subtle);
+  border-radius: var(--askone-radius-panel);
+}
+
+.portal-kicker {
+  display: inline-flex;
+  align-items: center;
+  height: 24px;
+  padding: 0 10px;
+  border-radius: 999px;
+  color: var(--portal-text-secondary);
+  background: var(--portal-primary-soft);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.portal-muted {
+  color: var(--portal-text-secondary);
+}
+
+@media (prefers-color-scheme: dark) {
+  html body {
+    background: #fff;
+  }
+  h1.next-error-h1 {
+    border-right: 1px solid rgba(0, 0, 0, 0.3);
+  }
+}

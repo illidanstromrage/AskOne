@@ -1,0 +1,150 @@
+type: llm
+provider: litellm_llm
+timeout: 120
+models:
+  - alias: default
+    model: MiniMax-M2.7-highspeed
+    api_key_name: ANTHROPIC_API_KEY
+    api_base: http://120.24.86.32:3000/v1
+    context_window_size: 1000000
+    kwargs:
+      max_tokens: 4096
+      n: 1
+      temperature: 0
+---
+type: embedder
+provider: litellm_embedder
+models:
+  - model: local/hash-embedding
+    alias: default
+    timeout: 120
+    dimensions: 3072
+---
+type: engine
+provider: wren_ui
+endpoint: http://web:3000
+---
+type: engine
+provider: wren_core_api
+endpoint: http://core-api:8000
+data_source: duckdb
+---
+type: engine
+provider: wren_ibis
+endpoint: http://core-api:8000
+---
+type: document_store
+provider: qdrant
+location: http://qdrant:6333
+embedding_model_dim: 3072
+timeout: 120
+recreate_index: true
+---
+type: pipeline
+pipes:
+  - name: db_schema_indexing
+    embedder: litellm_embedder.default
+    document_store: qdrant
+  - name: historical_question_indexing
+    embedder: litellm_embedder.default
+    document_store: qdrant
+  - name: table_description_indexing
+    embedder: litellm_embedder.default
+    document_store: qdrant
+  - name: db_schema_retrieval
+    llm: litellm_llm.default
+    embedder: litellm_embedder.default
+    document_store: qdrant
+  - name: historical_question_retrieval
+    embedder: litellm_embedder.default
+    document_store: qdrant
+  - name: sql_generation
+    llm: litellm_llm.default
+    engine: wren_core_api
+    document_store: qdrant
+  - name: sql_correction
+    llm: litellm_llm.default
+    engine: wren_core_api
+    document_store: qdrant
+  - name: followup_sql_generation
+    llm: litellm_llm.default
+    engine: wren_core_api
+    document_store: qdrant
+  - name: sql_answer
+    llm: litellm_llm.default
+  - name: chart_generation
+    llm: litellm_llm.default
+  - name: chart_adjustment
+    llm: litellm_llm.default
+  - name: sql_executor
+    engine: wren_core_api
+  - name: semantics_description
+    llm: litellm_llm.default
+  - name: relationship_recommendation
+    llm: litellm_llm.default
+  - name: question_recommendation
+    llm: litellm_llm.default
+  - name: question_recommendation_sql_generation
+    llm: litellm_llm.default
+    engine: wren_core_api
+    document_store: qdrant
+  - name: sql_pairs_indexing
+    document_store: qdrant
+    embedder: litellm_embedder.default
+  - name: sql_pairs_retrieval
+    document_store: qdrant
+    embedder: litellm_embedder.default
+    llm: litellm_llm.default
+  - name: preprocess_sql_data
+    llm: litellm_llm.default
+  - name: sql_question_generation
+    llm: litellm_llm.default
+  - name: sql_generation_reasoning
+    llm: litellm_llm.default
+  - name: followup_sql_generation_reasoning
+    llm: litellm_llm.default
+  - name: sql_regeneration
+    llm: litellm_llm.default
+    engine: wren_core_api
+  - name: instructions_indexing
+    embedder: litellm_embedder.default
+    document_store: qdrant
+  - name: instructions_retrieval
+    embedder: litellm_embedder.default
+    document_store: qdrant
+  - name: sql_functions_retrieval
+    engine: wren_ibis
+    document_store: qdrant
+  - name: project_meta_indexing
+    document_store: qdrant
+  - name: sql_tables_extraction
+    llm: litellm_llm.default
+  - name: sql_diagnosis
+    llm: litellm_llm.default
+  - name: sql_knowledge_retrieval
+    engine: wren_ibis
+    document_store: qdrant
+---
+settings:
+  doc_endpoint: https://docs.getwren.ai
+  is_oss: true
+  engine_timeout: 30
+  column_indexing_batch_size: 50
+  table_retrieval_size: 10
+  table_column_retrieval_size: 100
+  allow_sql_generation_reasoning: true
+  allow_sql_functions_retrieval: false
+  allow_sql_diagnosis: false
+  allow_sql_knowledge_retrieval: false
+  enable_column_pruning: false
+  max_sql_correction_retries: 3
+  query_cache_maxsize: 1000
+  query_cache_ttl: 3600
+  historical_question_retrieval_similarity_threshold: 0.9
+  sql_pairs_similarity_threshold: 0.7
+  sql_pairs_retrieval_max_size: 10
+  instructions_similarity_threshold: 0.7
+  instructions_top_k: 10
+  langfuse_enable: false
+  logging_level: DEBUG
+  development: false

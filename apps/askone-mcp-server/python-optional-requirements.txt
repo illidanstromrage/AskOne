@@ -1,0 +1,6 @@
+# These packages extend Goose data-analysis attachment handling when matching
+# offline wheels are present in apps/goose-runtime/vendor/python-wheels.
+pdfplumber
+opencv-python-headless
+tesserocr
+pytesseract

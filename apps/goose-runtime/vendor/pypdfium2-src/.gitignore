@@ -1,0 +1,34 @@
+# SPDX-FileCopyrightText: 2026 geisserml <geisserml@gmail.com>
+# SPDX-License-Identifier: CC-BY-4.0
+
+build/
+dist/
+gh_only/
+conda/*/out/
+tests/output/
+
+data/
+!data/.gitkeep
+docs/build/
+!docs/build/.gitkeep
+sbuild/
+src/pypdfium2/version.json
+src/pypdfium2_raw/version.json
+src/pypdfium2_raw/bindings.py
+
+*.so
+*.dll
+*.dylib
+
+*.pyc
+*.vscode
+*.egg-info
+*.eggs
+*.kate-swp
+*.python-version
+*.coverage
+
+**/__pycache__
+**/.mypy_cache
+**/.pytest_cache
+**/.hypothesis

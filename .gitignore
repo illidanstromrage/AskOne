@@ -1,0 +1,60 @@
+.DS_Store
+**/.DS_Store
+
+# Local environment and secrets
+.env
+.env.*
+!.env.example
+!.env.*.example
+*.pem
+*.key
+*.crt
+*.p12
+*.pfx
+
+# Runtime data and generated artifacts
+dist/
+.tmp/
+tmp/
+logs/
+*.log
+/projects/
+docs/generated/
+*.docx
+*.pptx
+*.xlsx
+*.csv
+
+# Node / Next.js
+**/node_modules/
+**/.next/
+**/.turbo/
+**/coverage/
+
+# Python
+**/__pycache__/
+**/*.py[cod]
+**/.pytest_cache/
+**/.mypy_cache/
+**/.ruff_cache/
+**/.venv/
+**/venv/
+
+# Rust / Goose build output
+goose/target/
+target/
+
+# Local databases and dumps
+*.sqlite
+*.sqlite3
+*.db
+*.dump
+*.bak
+
+# IDE
+.idea/
+.vscode/
+
+# Local agent/session notes
+.superpowers/
+goose-uv*

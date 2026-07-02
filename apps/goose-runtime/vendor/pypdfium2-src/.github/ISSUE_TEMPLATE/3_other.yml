@@ -1,0 +1,34 @@
+# SPDX-FileCopyrightText: 2026 geisserml <geisserml@gmail.com>
+# SPDX-License-Identifier: CC-BY-4.0
+
+name: Other project issue (DO NOT USE for core library!)
+description: Generic issue template (e.g. for docs, setup). DO NOT USE for issues with the core library!
+
+body:
+  
+  - type: checkboxes
+    attributes:
+      label: Checklist
+      options:
+        - label: I confirm this is **not a question or feature request**. *Otherwise, use the Discussions page.*
+          required: true
+        - label: I confirm this is **not an issue encountered with an installed build of pypdfium2, but about some other aspect of the project** (specify below). *Otherwise, use one of the package templates (PyPA/conda), even if you believe this is not a package-specific issue.*
+          required: true
+        - label: I confirm this is **not about an unofficial build of pypdfium2**. *We do not support third-party builds, and they are not eligible for a bug report.*
+          required: true
+        - label: I confirm that I did **not read carefully**, but just checked everything, or else did **not answer truthfully**. *If you check this, maintainers may ignore you, or ask you to re-file your issue.*
+          required: false
+  
+  - type: input
+    attributes:
+      label: Reason for Generic issue (keyword/topic)
+      description: Briefly **justify** why you are using the Generic issue form.
+    validations:
+      required: true
+  
+  - type: textarea
+    attributes:
+      label: Description
+      description: Please explain your problem.
+    validations:
+      required: true
