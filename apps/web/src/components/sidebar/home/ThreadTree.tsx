@@ -53,6 +53,22 @@ const StyledSidebarTree = styled(SidebarTree)`
         line-height: 14px;
       }
 
+      .adm-sessionFeatureBadge {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        height: 18px;
+        margin-left: 6px;
+        padding: 0 6px;
+        color: #0958d9;
+        background: #e6f4ff;
+        border: 1px solid #bae0ff;
+        border-radius: 999px;
+        font-size: 10px;
+        font-weight: 600;
+        line-height: 16px;
+      }
+
       .adm-threadGroupToggle.ant-btn {
         width: 18px;
         min-width: 18px;
@@ -85,6 +101,7 @@ export interface ThreadData {
   name: string;
   workStatus?: string | null;
   isRunning?: boolean;
+  sessionKind?: string | null;
 }
 
 interface Props {
@@ -166,14 +183,24 @@ export default function ThreadTree(props: Props) {
               id={nodeKey}
               title={thread.name}
               suffix={
-                thread.workStatus === 'QUEUED' ? (
-                  <span className="adm-sessionQueuedIndicator">排队中</span>
-                ) : thread.isRunning ? (
-                  <span
-                    className="adm-sessionRunningIndicator"
-                    title="运行中"
-                  />
-                ) : null
+                <>
+                  {thread.sessionKind === 'intelligent_report' ? (
+                    <span
+                      className="adm-sessionFeatureBadge"
+                      title="智能报表会话"
+                    >
+                      报表
+                    </span>
+                  ) : null}
+                  {thread.workStatus === 'QUEUED' ? (
+                    <span className="adm-sessionQueuedIndicator">排队中</span>
+                  ) : thread.isRunning ? (
+                    <span
+                      className="adm-sessionRunningIndicator"
+                      title="运行中"
+                    />
+                  ) : null}
+                </>
               }
               onRename={onRename}
               onDelete={onDeleteThread}

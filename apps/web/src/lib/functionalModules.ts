@@ -78,7 +78,13 @@ export function getFunctionalModuleForPath(pathname = '') {
   const path = pathname.split('?')[0].split('#')[0];
 
   if (path === '/home/dashboard') return 'dashboard';
-  if (path === '/home' || path.startsWith('/home/ask-plus')) return 'ask';
+  if (
+    path === '/home' ||
+    path.startsWith('/home/ask-plus') ||
+    path.startsWith('/home/reports')
+  ) {
+    return 'ask';
+  }
   if (path.startsWith('/home/')) return 'ask';
   if (path.startsWith('/modeling')) return 'modeling';
   if (path.startsWith('/knowledge')) return 'knowledge';
@@ -98,6 +104,7 @@ export function getFunctionalModuleForApiPath(pathname = '') {
   if (path.startsWith('/api/v1/knowledge')) return 'knowledge';
   if (path === '/api/v1/models') return 'modeling';
   if (
+    path.startsWith('/api/intelligent-reports') ||
     path === '/api/v1/generate_sql' ||
     path === '/api/v1/generate_summary' ||
     path === '/api/v1/generate_vega_chart' ||

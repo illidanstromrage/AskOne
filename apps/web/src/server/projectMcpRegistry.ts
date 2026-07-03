@@ -76,11 +76,22 @@ const authOptions = new Set([
 const validationOptions = new Set(['untested', 'passed', 'warning', 'failed']);
 const callableValidationOptions = new Set(['passed', 'warning']);
 
+export const SUPERSET_P0_TOOL_NAMES = [
+  'superset.auth.exchange',
+  'superset.dataset.resolve',
+  'superset.sql.validate',
+  'superset.chart.create',
+  'superset.dashboard.create',
+  'superset.dashboard.add_chart',
+  'superset.dashboard.get',
+];
+
 const askOneInternalTools = new Set([
   'askdata.metadata',
   'askdata.business_terms',
   'askdata.sql_examples',
   'askdata.query',
+  ...SUPERSET_P0_TOOL_NAMES,
 ]);
 const credentialAuthTypes = new Set(['bearer', 'secretRef', 'oauth']);
 export const ASKONE_BUILTIN_SKILLS = [
@@ -282,6 +293,26 @@ export const defaultProjectMcpServers = (
     lastValidatedAt: '',
     lastValidatedBy: '',
     description: '向分析助手提供受控的只读查询工具。',
+  },
+  {
+    key: `askdata-project-${projectId}-superset`,
+    name: 'Superset 报表 MCP',
+    type: 'toolkit',
+    enabled: true,
+    status: 'ready',
+    endpoint: 'internal://superset/reporting',
+    transport: 'internal',
+    authType: 'managed',
+    secretRef: '',
+    toolNames: SUPERSET_P0_TOOL_NAMES,
+    skillNames: [],
+    resourceCount: 0,
+    validationStatus: 'passed',
+    validationReport: {},
+    lastValidatedAt: '',
+    lastValidatedBy: '',
+    description:
+      '向分析助手暴露 Superset 登录检查、SQL 校验、图表创建和 dashboard 创建/挂载能力。',
   },
   ...ASKONE_BUILTIN_SKILLS.map((skill) => ({
     key: `askdata-project-${projectId}-skill-${skill.name}`,

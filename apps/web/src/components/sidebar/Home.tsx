@@ -12,6 +12,7 @@ import FunctionOutlined from '@ant-design/icons/FunctionOutlined';
 import ApartmentOutlined from '@ant-design/icons/ApartmentOutlined';
 import PlusOutlined from '@ant-design/icons/PlusOutlined';
 import EditOutlined from '@ant-design/icons/EditOutlined';
+import BarChartOutlined from '@ant-design/icons/BarChartOutlined';
 import { InstructionsSVG } from '@/utils/svgs';
 import {
   useCreateDashboardMutation,
@@ -152,9 +153,11 @@ export default function Home(props: Props) {
 
   const { treeSelectedKeys, setTreeSelectedKeys } = useSidebarTreeState();
   const isAskPlusRoute = router.pathname.startsWith(Path.HomeAskPlus);
+  const isReportsRoute = router.pathname.startsWith(Path.HomeReports);
   const isAskHistoryRoute =
     router.pathname.startsWith(Path.Home) &&
     router.pathname !== Path.HomeDashboard &&
+    !isReportsRoute &&
     !isAskPlusRoute;
   const activeHistoryGroup: ThreadGroupKey | null = isAskPlusRoute
     ? 'askPlus'
@@ -354,6 +357,15 @@ export default function Home(props: Props) {
           </StyledTreeNodeLink>
         </>
       )}
+      <StyledTreeNodeLink
+        className={clsx({
+          'adm-treeNode--selected': isReportsRoute,
+        })}
+        href={Path.HomeReports}
+      >
+        <BarChartOutlined className="mr-2" />
+        <span className="text-medium">智能报表</span>
+      </StyledTreeNodeLink>
       <ThreadTree
         threads={threads}
         groupName="通用问数"

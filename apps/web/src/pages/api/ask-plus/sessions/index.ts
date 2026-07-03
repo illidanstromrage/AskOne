@@ -31,6 +31,15 @@ const sessionListMaintenanceScheduler =
 const newId = (prefix: string) =>
   `${prefix}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 10)}`;
 
+const parseJson = (value: any) => {
+  if (!value || typeof value !== 'string') return value || {};
+  try {
+    return JSON.parse(value);
+  } catch {
+    return {};
+  }
+};
+
 const recycleIdleSessions = async (userEmail: string) => {
   const expiredAt = new Date(Date.now() - IDLE_TIMEOUT_MS);
   const runningSessionIds = await getRunningAskPlusSessionIds(userEmail);
@@ -182,7 +191,7 @@ export default async function handler(
         });
       })
       .orderBy('updated_at', 'desc');
-    res.status(200).json({ items: await attachUpgradeOrigins(items) });
+    res.status(200).json({ items: await attachSessionMetadata(items) });
     return;
   }
 
@@ -264,27 +273,46 @@ export default async function handler(
   res.status(405).json({ error: 'Method not allowed' });
 }
 
-async function attachUpgradeOrigins(items: any[]) {
+async function attachSessionMetadata(items: any[]) {
   if (!items.length) return items;
   const sessionIds = items.map((item) => item.id).filter(Boolean);
   const itemsWithWorkState = await attachWorkState(items, sessionIds);
-  const messages = sessionIds.length
-    ? await components
-        .knex('ask_plus_message')
-        .whereIn('session_id', sessionIds)
-        .where({ role: 'user' })
-        .orderBy('created_at', 'asc')
-        .select('session_id', 'artifacts')
-    : [];
+  const [userMessages, assistantMessages] = await Promise.all([
+    sessionIds.length
+      ? components
+          .knex('ask_plus_message')
+          .whereIn('session_id', sessionIds)
+          .where({ role: 'user' })
+          .orderBy('created_at', 'asc')
+          .select('session_id', 'artifacts')
+      : [],
+    sessionIds.length
+      ? components
+          .knex('ask_plus_message')
+          .whereIn('session_id', sessionIds)
+          .where({ role: 'assistant' })
+          .orderBy('created_at', 'asc')
+          .select('session_id', 'artifacts')
+      : [],
+  ]);
   const originBySessionId = new Map<string, any>();
-  messages.forEach((message: any) => {
+  userMessages.forEach((message: any) => {
     if (originBySessionId.has(message.session_id)) return;
     const origin = summarizeUpgradeOriginFromArtifacts(message.artifacts);
     if (origin) originBySessionId.set(message.session_id, origin);
   });
+  const sessionKindBySessionId = new Map<string, string>();
+  assistantMessages.forEach((message: any) => {
+    if (sessionKindBySessionId.has(message.session_id)) return;
+    const artifacts = parseJson(message.artifacts);
+    if (String(artifacts.kind || '') === 'intelligent_report') {
+      sessionKindBySessionId.set(message.session_id, 'intelligent_report');
+    }
+  });
   return itemsWithWorkState.map((item) => ({
     ...item,
     upgradeOrigin: originBySessionId.get(item.id) || null,
+    sessionKind: sessionKindBySessionId.get(item.id) || null,
   }));
 }
 

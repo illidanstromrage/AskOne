@@ -131,6 +131,9 @@ export default function useHomeSidebar() {
               runtimeStatus: session.runtime_status,
               workStatus: getAskPlusSessionWorkStatus(session),
               isRunning: isAskPlusSessionRunning(session),
+              sessionKind:
+                String(session.sessionKind || session.session_kind || '') ||
+                null,
             })),
           );
         }

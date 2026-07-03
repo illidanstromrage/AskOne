@@ -32,6 +32,12 @@ export type ProjectReadinessInput = {
     status?: string;
     value?: Record<string, any>;
   } | null;
+  supersetTarget?: {
+    datasetId?: number;
+    databaseId?: number;
+    datasetName?: string;
+    source?: string;
+  } | null;
   llm?: {
     profile?: string;
     provider?: string;
@@ -199,8 +205,12 @@ const toolWarnings = (toolAccess: ProjectReadinessInput['toolAccess']) =>
 
 export const summarizeProjectReadiness = (input: ProjectReadinessInput) => {
   const datasource = input.datasource || null;
+  const supersetTarget = input.supersetTarget || null;
   const datasourceConfigured = Boolean(
     datasource?.key || datasource?.name || datasource?.status,
+  );
+  const supersetConfigured = Boolean(
+    supersetTarget?.datasetId || supersetTarget?.databaseId,
   );
   const llmSecret =
     input.llm?.secretStatus ||
@@ -323,6 +333,27 @@ export const summarizeProjectReadiness = (input: ProjectReadinessInput) => {
         : '未发现疑似明文密钥字段',
       '将数据源、LLM、外部 MCP 凭据改为 env://、secret:// 或专用密钥服务引用。',
       { plainSecretPaths },
+    ),
+    check(
+      'superset_target',
+      'Superset 报表目标',
+      supersetConfigured ? 'PASS' : 'WARNING',
+      supersetConfigured
+        ? `dataset ${supersetTarget?.datasetId || '-'} / database ${
+            supersetTarget?.databaseId || '-'
+          }${
+            supersetTarget?.source
+              ? ` · 来源 ${String(supersetTarget.source).replace(/_/g, ' ')}`
+              : ''
+          }`
+        : '当前项目还没有 Superset dataset/database 目标，智能报表 create 将回退到环境变量或不可用',
+      '在项目运行绑定中补齐 Superset dataset/database 目标，用于智能报表 create。',
+      {
+        datasetId: supersetTarget?.datasetId,
+        databaseId: supersetTarget?.databaseId,
+        datasetName: supersetTarget?.datasetName || '',
+        source: supersetTarget?.source || 'none',
+      },
     ),
     check(
       'mcp_runtime',

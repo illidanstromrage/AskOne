@@ -96,6 +96,20 @@ const defaultPresentationDeckProvider: RuntimeToolProvider = {
   status: 'ACTIVE',
 };
 
+const supersetMcpTool = (
+  toolId: string,
+  displayName: string,
+  riskLevel: RuntimeTool['riskLevel'] = 'L2',
+): RuntimeTool => ({
+  toolId,
+  displayName,
+  category: 'reporting',
+  riskLevel,
+  defaultEnabled: true,
+  status: 'ACTIVE',
+  providers: [askoneMcpProvider(toolId)],
+});
+
 const defaultRuntimeTools: RuntimeTool[] = [
   {
     toolId: 'askdata.metadata',
@@ -151,6 +165,13 @@ const defaultRuntimeTools: RuntimeTool[] = [
     status: 'ACTIVE',
     providers: [defaultPresentationDeckProvider],
   },
+  supersetMcpTool('superset.auth.exchange', '检查 Superset API 登录', 'L1'),
+  supersetMcpTool('superset.dataset.resolve', '解析 Superset 数据集', 'L1'),
+  supersetMcpTool('superset.sql.validate', '校验 Superset 只读 SQL', 'L1'),
+  supersetMcpTool('superset.chart.create', '创建 Superset 图表'),
+  supersetMcpTool('superset.dashboard.create', '创建 Superset 看板'),
+  supersetMcpTool('superset.dashboard.add_chart', '挂载图表到 Superset 看板'),
+  supersetMcpTool('superset.dashboard.get', '读取 Superset 看板', 'L1'),
 ];
 
 const toolStatuses: RuntimeToolStatus[] = [

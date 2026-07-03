@@ -63,11 +63,19 @@ jest.mock('./home/ThreadTree', () => ({
     <section
       data-thread-tree={props.groupName}
       data-collapsed={String(Boolean(props.collapsed))}
+      data-smart-report-count={String(
+        (props.threads || []).filter(
+          (item: any) => item.sessionKind === 'intelligent_report',
+        ).length,
+      )}
     />
   ),
 }));
 
-const renderHome = (modules: string[]) => {
+const renderHome = (
+  modules: string[],
+  data: { threads?: any[]; askPlusSessions?: any[] } = {},
+) => {
   (useAppContext as jest.Mock).mockReturnValue({
     data: {
       permissions: { modules },
@@ -79,7 +87,10 @@ const renderHome = (modules: string[]) => {
 
   return renderToStaticMarkup(
     React.createElement(Home, {
-      data: { threads: [], askPlusSessions: [] },
+      data: {
+        threads: data.threads || [],
+        askPlusSessions: data.askPlusSessions || [],
+      },
       onSelect: jest.fn(),
       onDelete: jest.fn(),
       onRename: jest.fn(),
@@ -126,5 +137,20 @@ describe('Home sidebar permissions', () => {
     expect(html).toContain('data-thread-tree="通用问数"');
     expect(html).toContain('data-thread-tree="深度分析"');
     expect(html).toContain('data-collapsed="false"');
+  });
+
+  test('passes intelligent report sessions into the Ask+ history group', () => {
+    const html = renderHome(['ask'], {
+      askPlusSessions: [
+        {
+          id: 'apx_report_1',
+          name: '智能报表',
+          sessionKind: 'intelligent_report',
+        },
+      ],
+    });
+
+    expect(html).toContain('data-thread-tree="深度分析"');
+    expect(html).toContain('data-smart-report-count="1"');
   });
 });

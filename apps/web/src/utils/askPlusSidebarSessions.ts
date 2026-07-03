@@ -5,6 +5,7 @@ export type AskPlusSidebarSession = {
   runtimeStatus?: string;
   workStatus?: string | null;
   isRunning?: boolean;
+  sessionKind?: string | null;
 };
 
 export const mergeAskPlusSidebarSession = (

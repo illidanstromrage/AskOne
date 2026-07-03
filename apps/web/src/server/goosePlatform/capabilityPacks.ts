@@ -45,6 +45,16 @@ const ENTERPRISE_BLOCKED_GOOSE_BUILTINS: GooseBuiltinExtensionId[] = [
   'memory',
 ];
 
+const SUPERSET_REPORT_TOOL_IDS = [
+  'superset.auth.exchange',
+  'superset.dataset.resolve',
+  'superset.sql.validate',
+  'superset.chart.create',
+  'superset.dashboard.create',
+  'superset.dashboard.add_chart',
+  'superset.dashboard.get',
+];
+
 export const GOOSE_CAPABILITY_PACKS: Record<
   GooseCapabilityPackId,
   GooseCapabilityPack
@@ -56,6 +66,7 @@ export const GOOSE_CAPABILITY_PACKS: Record<
       'askdata.business_terms',
       'askdata.sql_examples',
       'askdata.query',
+      ...SUPERSET_REPORT_TOOL_IDS,
     ],
     runtimeToolIds: [],
     skillIds: [
@@ -86,6 +97,7 @@ export const GOOSE_CAPABILITY_PACKS: Record<
       'askdata.business_terms',
       'askdata.sql_examples',
       'askdata.query',
+      ...SUPERSET_REPORT_TOOL_IDS,
     ],
     runtimeToolIds: ['askdata.python', 'presentation.deck'],
     skillIds: [

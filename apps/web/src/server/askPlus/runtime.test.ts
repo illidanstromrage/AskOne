@@ -155,6 +155,71 @@ describe('ask plus native runtime MCP servers', () => {
     });
   });
 
+  test('forwards project Superset MCP tools to Goose through AskOne MCP', () => {
+    process.env.MCP_CONTEXT_TOKEN_SECRET = 'test-context-secret';
+    const servers = buildNativeMcpServers({
+      ...basePayload,
+      sessionId: 'apx_superset',
+      context: {
+        ...basePayload.context,
+        projectMcp: {
+          askOneToolNames: [
+            'askdata.metadata',
+            'askdata.query',
+            'superset.sql.validate',
+            'superset.chart.create',
+            'superset.dashboard.create',
+          ],
+          enabledServers: [
+            {
+              key: 'askdata-project-12-datasource',
+              toolNames: ['askdata.query'],
+            },
+            {
+              key: 'askdata-project-12-superset',
+              toolNames: [
+                'superset.sql.validate',
+                'superset.chart.create',
+                'superset.dashboard.create',
+              ],
+            },
+          ],
+          externalServers: [],
+        },
+      },
+    });
+
+    const askOne = servers.find((server: any) => server.name === 'askone');
+    expect(askOne?.url).toContain(
+      'tools=metadata%2Cquery%2Csuperset.sql.validate%2Csuperset.chart.create%2Csuperset.dashboard.create',
+    );
+    expect(
+      askOne?.headers.find(
+        (header: any) => header.name === 'x-askdata-enabled-tools',
+      )?.value,
+    ).toBe(
+      'askdata.metadata,askdata.query,superset.sql.validate,superset.chart.create,superset.dashboard.create',
+    );
+    const contextToken = askOne?.headers.find(
+      (header: any) => header.name === 'x-askdata-context-token',
+    )?.value;
+    expect(
+      verifyMcpContextToken(contextToken, 'test-context-secret'),
+    ).toMatchObject({
+      allowedServerKeys: [
+        'askdata-project-12-datasource',
+        'askdata-project-12-superset',
+      ],
+      allowedTools: [
+        'askdata.metadata',
+        'askdata.query',
+        'superset.sql.validate',
+        'superset.chart.create',
+        'superset.dashboard.create',
+      ],
+    });
+  });
+
   test('exposes deck provider when only PPT tooling is enabled', () => {
     const servers = buildNativeMcpServers({
       ...basePayload,

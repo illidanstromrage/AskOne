@@ -1,6 +1,7 @@
 import {
   normalizeProjectBinding,
   normalizeRuntimePlacementInput,
+  normalizeSupersetTargetInput,
   validateRuntimePlacementNodeKeys,
 } from './projectBindingsModel';
 import type { RuntimeManagerNode } from '@/server/askPlus/runtimePlacement';
@@ -35,6 +36,11 @@ describe('project binding model', () => {
         configValue: {
           llmProfile: 'llm-blue',
           runtimePlacement: { mode: 'node', nodeKey: 'gpu-a' },
+          superset: {
+            datasetId: 19,
+            databaseId: 7,
+            datasetName: 'sales_orders',
+          },
         },
         datasource: {
           key: 'sales-ds',
@@ -47,6 +53,12 @@ describe('project binding model', () => {
       projectName: '销售项目',
       datasourceKey: 'sales-ds',
       llmProfile: 'llm-blue',
+      supersetTarget: {
+        datasetId: 19,
+        databaseId: 7,
+        datasetName: 'sales_orders',
+      },
+      supersetConfigured: true,
       runtimePlacement: { mode: 'node', nodeKey: 'gpu-a' },
       runtimeManagerNodeKey: 'gpu-a',
       runtimePlacementStatus: {
@@ -98,6 +110,34 @@ describe('project binding model', () => {
     expect(
       normalizeRuntimePlacementInput({ runtimeManagerNodeKey: '' }),
     ).toEqual({ mode: 'auto', nodeKey: '' });
+  });
+
+  test('normalizes Superset target payloads from the UI', () => {
+    expect(
+      normalizeSupersetTargetInput({
+        supersetTarget: {
+          datasetId: ' 13 ',
+          databaseId: '8',
+          datasetName: ' regional_targets ',
+        },
+      }),
+    ).toEqual({
+      datasetId: 13,
+      databaseId: 8,
+      datasetName: 'regional_targets',
+    });
+
+    expect(
+      normalizeSupersetTargetInput({
+        supersetDatasetId: '',
+        supersetDatabaseId: '0',
+        supersetDatasetName: '',
+      }),
+    ).toEqual({
+      datasetId: undefined,
+      databaseId: undefined,
+      datasetName: '',
+    });
   });
 
   test('rejects missing or disabled runtime nodes when saving project bindings', () => {

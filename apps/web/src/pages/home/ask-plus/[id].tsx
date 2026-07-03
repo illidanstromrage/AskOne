@@ -1332,6 +1332,7 @@ const renderTechnicalDetails = ({
 const renderAssistantMeta = (item: any) => {
   if (item.role !== 'assistant') return null;
   const answer = item.artifacts || {};
+  const gooseTrace = buildAskPlusGooseLiveTrace(item);
   const files = collectAskOneArtifacts(answer, item.storedArtifacts);
   const runtimeInspection = getMessageRuntimeInspection(item);
   const executionTimeline = buildAskPlusExecutionTimeline({ message: item });
@@ -1398,6 +1399,7 @@ const renderAssistantMeta = (item: any) => {
           }
           key="trace"
         >
+          {renderGooseLiveTrace(gooseTrace)}
           {renderExecutionProgress(item)}
           <ResultEvidencePanel
             evidence={{
@@ -1679,6 +1681,13 @@ export default function AskPlusThreadPage() {
   );
   const hasProcessing = useMemo(
     () => messages.some(isProcessingMessage),
+    [messages],
+  );
+  const sessionIsIntelligentReport = useMemo(
+    () =>
+      messages.some(
+        (item) => String(item?.artifacts?.kind || '') === 'intelligent_report',
+      ),
     [messages],
   );
   const sessionMatchesRoute = Boolean(session && String(session.id) === id);
@@ -1965,49 +1974,59 @@ export default function AskPlusThreadPage() {
         ) : !visibleMessages.length ? (
           <GooseLikeEmptyState aria-label="深度分析就绪" showMark={false} />
         ) : (
-          visibleMessages.map((item) => (
-            <GooseLikeMessage
-              key={item.id}
-              role={item.role === 'user' ? 'user' : 'assistant'}
-              label="深度分析"
-              statusChips={renderMessageStatusChips(item.statusChips)}
-              revealing={item.id === revealingMessageId}
-            >
-              {isProcessingMessage(item) ? (
-                renderProcessingMeta(item)
-              ) : (
-                <>
-                  {renderUpgradeContextMeta(item, (sourceThreadId) =>
-                    router.push(`${Path.Home}/${sourceThreadId}`),
-                  )}
-                  <div className={item.role === 'user' ? '' : 'mt-2'}>
-                    {item.role === 'assistant' ? (
-                      <AssistantMarkdownBody>
-                        <MarkdownBlock content={item.visibleContent} />
-                        {renderAssistantInlineArtifacts(item)}
-                      </AssistantMarkdownBody>
-                    ) : (
-                      item.content
+          <>
+            {sessionIsIntelligentReport && (
+              <GooseLikeMessage role="assistant" label="深度分析">
+                <Tag color="blue">智能报表回放</Tag>
+                <div className="mt-2">
+                  该会话来自智能报表页面，当前在 Ask+ 中提供结果回放与执行查看。
+                </div>
+              </GooseLikeMessage>
+            )}
+            {visibleMessages.map((item) => (
+              <GooseLikeMessage
+                key={item.id}
+                role={item.role === 'user' ? 'user' : 'assistant'}
+                label="深度分析"
+                statusChips={renderMessageStatusChips(item.statusChips)}
+                revealing={item.id === revealingMessageId}
+              >
+                {isProcessingMessage(item) ? (
+                  renderProcessingMeta(item)
+                ) : (
+                  <>
+                    {renderUpgradeContextMeta(item, (sourceThreadId) =>
+                      router.push(`${Path.Home}/${sourceThreadId}`),
                     )}
-                  </div>
-                  <AskOneResultTabs
-                    message={item}
-                    resultLabel="查询结果"
-                    onSaveSqlPair={saveAskPlusSqlPair}
-                    onSaveAsView={saveAskPlusResultAsView}
-                    onAdjustSql={adjustAskPlusSqlResult}
-                    onPreviewDraftSql={previewAskPlusDraftSqlResult}
-                    onPreviewSql={previewAskPlusSqlResult}
-                    onUpdateChart={updateAskPlusChartResult}
-                    onPinToDashboard={pinAskPlusResultToDashboard}
-                    variant="goose"
-                  />
-                  {renderAssistantMeta(item)}
-                  {renderUserAttachments(item)}
-                </>
-              )}
-            </GooseLikeMessage>
-          ))
+                    <div className={item.role === 'user' ? '' : 'mt-2'}>
+                      {item.role === 'assistant' ? (
+                        <AssistantMarkdownBody>
+                          <MarkdownBlock content={item.visibleContent} />
+                          {renderAssistantInlineArtifacts(item)}
+                        </AssistantMarkdownBody>
+                      ) : (
+                        item.content
+                      )}
+                    </div>
+                    <AskOneResultTabs
+                      message={item}
+                      resultLabel="查询结果"
+                      onSaveSqlPair={saveAskPlusSqlPair}
+                      onSaveAsView={saveAskPlusResultAsView}
+                      onAdjustSql={adjustAskPlusSqlResult}
+                      onPreviewDraftSql={previewAskPlusDraftSqlResult}
+                      onPreviewSql={previewAskPlusSqlResult}
+                      onUpdateChart={updateAskPlusChartResult}
+                      onPinToDashboard={pinAskPlusResultToDashboard}
+                      variant="goose"
+                    />
+                    {renderAssistantMeta(item)}
+                    {renderUserAttachments(item)}
+                  </>
+                )}
+              </GooseLikeMessage>
+            ))}
+          </>
         )}
         <ThreadEndAnchor ref={threadEndRef} />
       </GooseLikeThreadSurface>
@@ -2023,12 +2042,19 @@ export default function AskPlusThreadPage() {
       >
         <PromptInput
           question=""
-          isProcessing={sending || hasProcessing || switchingSession}
+          isProcessing={
+            sending ||
+            hasProcessing ||
+            switchingSession ||
+            sessionIsIntelligentReport
+          }
           onAsk={ask}
           inputProps={{
             placeholder: switchingSession
               ? '正在加载会话...'
-              : '使用当前项目的大模型、文件、工具和会话历史进行增强分析',
+              : sessionIsIntelligentReport
+                ? '智能报表会话在 Ask+ 详情页仅提供回放，请返回智能报表页继续操作'
+                : '使用当前项目的大模型、文件、工具和会话历史进行增强分析',
           }}
           enableAttachments
           enableCapabilityMenu

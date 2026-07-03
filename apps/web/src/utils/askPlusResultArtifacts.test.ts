@@ -60,6 +60,39 @@ describe('ask plus result artifacts', () => {
     expect(buildAskPlusVisibleAssistantContent(message)).toBe('已生成趋势图。');
   });
 
+  test('hydrates intelligent report artifacts into replayable sql/data/chart result state', () => {
+    const message = normalizeAskPlusMessageItem({
+      id: 'm-report',
+      role: 'assistant',
+      content: '已创建智能报表，可在 AskOne 或 Ask+ 中继续查看。',
+      artifacts: {
+        kind: 'intelligent_report',
+        prompt: '按月份统计订单金额',
+        sql: 'select month, amount from orders',
+        previewData: {
+          columns: [
+            { name: 'month', type: 'STRING' },
+            { name: 'amount', type: 'DOUBLE' },
+          ],
+          data: [['2026-01', 10]],
+        },
+        chartConfig: {
+          chartType: 'line',
+          chartTitle: '订单金额趋势',
+        },
+      },
+    });
+
+    expect(message.artifacts.sqlResult?.data?.records).toEqual([
+      { month: '2026-01', amount: 10 },
+    ]);
+    expect(message.artifacts.chartSchema).toMatchObject({
+      mark: 'line',
+      title: '订单金额趋势',
+    });
+    expect(message.artifacts.chartType).toBe('LINE');
+  });
+
   test('compares SQL semantically by whitespace', () => {
     expect(
       hasAskPlusSqlChanged('select  *\nfrom orders', 'select * from orders'),

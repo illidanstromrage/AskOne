@@ -36,6 +36,26 @@ const getDatasourceForProject = (datasources: any[], projectId: number) =>
     return projectIds.includes(Number(projectId));
   });
 
+const readOptionalNumber = (value: any) => {
+  const number = Number(value);
+  return Number.isFinite(number) && number > 0 ? number : undefined;
+};
+
+const readSupersetTarget = (value: any = {}) => {
+  const superset = value?.superset || {};
+  return {
+    datasetId: readOptionalNumber(
+      superset.datasetId || value?.supersetDatasetId,
+    ),
+    databaseId: readOptionalNumber(
+      superset.databaseId || value?.supersetDatabaseId,
+    ),
+    datasetName: String(
+      superset.datasetName || value?.supersetDatasetName || '',
+    ).trim(),
+  };
+};
+
 const readLlmProfile = async (profile: string) => {
   const value: any = await getPlatformConfigValue('llm', profile).catch(
     () => ({}),
@@ -202,6 +222,17 @@ export default async function handler(
     ]);
 
     const datasource = getDatasourceForProject(datasources, projectId);
+    const projectSupersetTarget = readSupersetTarget(projectConfig);
+    const datasourceSupersetTarget = readSupersetTarget(
+      datasource?.value || {},
+    );
+    const supersetTarget =
+      projectSupersetTarget.datasetId || projectSupersetTarget.databaseId
+        ? { ...projectSupersetTarget, source: 'project_config' }
+        : datasourceSupersetTarget.datasetId ||
+            datasourceSupersetTarget.databaseId
+          ? { ...datasourceSupersetTarget, source: 'datasource_config' }
+          : null;
     const llmProfile = String(
       (projectConfig as any).llmProfile || 'default_generation',
     );
@@ -268,6 +299,7 @@ export default async function handler(
               value: datasource.value || {},
             }
           : null,
+        supersetTarget,
         llm,
         functionalModules: moduleAccess.modules,
         totalModelCount: models.length,

@@ -44,4 +44,32 @@ describe('Ask+ sidebar session merge', () => {
       { id: 'a', name: '会话 A' },
     ]);
   });
+
+  test('preserves intelligent report metadata when refreshing running state', () => {
+    expect(
+      mergeAskPlusSidebarSession(
+        [
+          {
+            id: 'report-1',
+            name: '智能报表',
+            sessionKind: 'intelligent_report',
+          },
+        ],
+        {
+          id: 'report-1',
+          name: '智能报表',
+          workStatus: 'RUNNING',
+          isRunning: true,
+        },
+      ),
+    ).toEqual([
+      {
+        id: 'report-1',
+        name: '智能报表',
+        sessionKind: 'intelligent_report',
+        workStatus: 'RUNNING',
+        isRunning: true,
+      },
+    ]);
+  });
 });

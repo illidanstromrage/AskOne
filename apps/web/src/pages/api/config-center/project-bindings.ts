@@ -12,6 +12,7 @@ import { clearPlatformConfigValueCache } from '@/lib/platformConfig';
 import {
   normalizeProjectBinding,
   normalizeRuntimePlacementInput,
+  normalizeSupersetTargetInput,
   validateRuntimePlacementNodeKeys,
 } from '@/server/configCenter/projectBindingsModel';
 import {
@@ -141,10 +142,12 @@ export default async function handler(
         .filter((item: any) => projectIds.has(Number(item.projectId)))
         .map((item: any) => {
           const runtimePlacement = normalizeRuntimePlacementInput(item);
+          const supersetTarget = normalizeSupersetTargetInput(item);
           return {
             projectId: Number(item.projectId),
             llmProfile: item.llmProfile || 'default_generation',
             runtimePlacement,
+            supersetTarget,
           };
         });
       const unknownRuntimeNodes = validateRuntimePlacementNodeKeys(
@@ -191,6 +194,7 @@ export default async function handler(
               ...existing,
               llmProfile: item.llmProfile,
               runtimePlacement: item.runtimePlacement,
+              superset: item.supersetTarget,
             },
           );
           clearConfigCenterMetadataCache({

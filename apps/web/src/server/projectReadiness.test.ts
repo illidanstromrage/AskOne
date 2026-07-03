@@ -13,6 +13,12 @@ const baseInput = {
     status: 'active',
     value: { connectionInfo: { password: 'env://PG_PASSWORD' } },
   },
+  supersetTarget: {
+    datasetId: 12,
+    databaseId: 3,
+    datasetName: 'sales_orders',
+    source: 'project_config',
+  },
   llm: {
     profile: 'default_generation',
     provider: 'MiniMax',
@@ -158,6 +164,21 @@ describe('project readiness summary', () => {
     ).toMatchObject({
       status: 'WARNING',
       data: { plainSecretPaths: ['connectionInfo.password'] },
+    });
+  });
+
+  test('warns when Superset target is missing for intelligent report create', () => {
+    const readiness = summarizeProjectReadiness({
+      ...baseInput,
+      supersetTarget: null,
+    });
+
+    expect(readiness.summary.ready).toBe(true);
+    expect(
+      readiness.checks.find((item) => item.key === 'superset_target'),
+    ).toMatchObject({
+      status: 'WARNING',
+      data: { source: 'none' },
     });
   });
 

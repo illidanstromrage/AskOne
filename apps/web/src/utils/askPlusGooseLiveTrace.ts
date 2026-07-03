@@ -1,4 +1,6 @@
+import { buildRecordsFromPreviewData } from '@/components/pages/home/result/ResultDataUtils';
 import { ASK_THINKING_LABEL } from './askThinkingCopy';
+import { buildIntelligentReportGooseTrace } from './intelligentReportGooseTrace';
 
 export type AskPlusGooseTraceStatus =
   | 'pending'
@@ -54,6 +56,12 @@ const multilinePreview = (value: any, limit = 1200) => {
   return `${text.slice(0, Math.max(0, limit - 12)).trimEnd()}\n...[截断]`;
 };
 
+const previewRecordsSnippet = (records: Record<string, any>[]) =>
+  records?.length ? JSON.stringify(records.slice(0, 5), null, 2) : '';
+
+const completedOrPendingStatus = (value: any): AskPlusGooseTraceStatus =>
+  value !== undefined ? 'completed' : 'pending';
+
 const formatTime = (value: any) => {
   const text = String(value || '');
   const date = new Date(text);
@@ -90,6 +98,175 @@ const statusLabel = (status: AskPlusGooseTraceStatus) => {
 };
 
 const readArtifacts = (message: any) => message?.artifacts || {};
+
+const buildIntelligentReportReplayTrace = (
+  message: any,
+): AskPlusGooseLiveTrace | null => {
+  const artifacts = readArtifacts(message);
+  if (String(artifacts.kind || '') !== 'intelligent_report') return null;
+  const runtimeMetrics = artifacts.runtimeMetrics || {};
+  const chartConfig = artifacts.chartConfig || {};
+  const sql = String(artifacts.sql || '').trim();
+  const previewData = artifacts.previewData;
+  const previewRecords = Array.isArray(previewData?.records)
+    ? previewData.records
+    : buildRecordsFromPreviewData(previewData);
+  const status = String(artifacts.status || '').toUpperCase();
+  const stage = String(artifacts.stage || '').toLowerCase();
+  const processing = status === 'RUNNING' || Boolean(artifacts.processing);
+  const steps = [
+    runtimeMetrics.generate
+      ? [
+          {
+            key: 'generate:metadata',
+            title: 'askdata.metadata',
+            kind: 'mcp',
+            detail: '读取相关表、字段与模型上下文',
+            durationMs: runtimeMetrics.generate?.steps?.metadataMs,
+            status: completedOrPendingStatus(
+              runtimeMetrics.generate?.steps?.metadataMs,
+            ),
+          },
+          {
+            key: 'generate:businessTerms',
+            title: 'askdata.business_terms',
+            kind: 'mcp',
+            detail: '加载业务术语与口径映射',
+            durationMs: runtimeMetrics.generate?.steps?.businessTermsMs,
+            status: completedOrPendingStatus(
+              runtimeMetrics.generate?.steps?.businessTermsMs,
+            ),
+          },
+          {
+            key: 'generate:sqlExamples',
+            title: 'askdata.sql_examples',
+            kind: 'mcp',
+            detail: '参考历史 SQL 案例',
+            durationMs: runtimeMetrics.generate?.steps?.sqlExamplesMs,
+            status: completedOrPendingStatus(
+              runtimeMetrics.generate?.steps?.sqlExamplesMs,
+            ),
+          },
+          {
+            key: 'generate:llmGenerate',
+            title: 'llm.generate',
+            kind: 'llm',
+            detail: '组织 SQL 与说明',
+            durationMs: runtimeMetrics.generate?.steps?.llmGenerateMs,
+            status: completedOrPendingStatus(
+              runtimeMetrics.generate?.steps?.llmGenerateMs,
+            ),
+          },
+        ]
+      : [],
+    runtimeMetrics.preview
+      ? [
+          {
+            key: 'preview:query',
+            title: 'askdata.query',
+            kind: 'mcp',
+            detail: '执行只读 SQL 预览',
+            durationMs: runtimeMetrics.preview?.steps?.queryMs,
+            status: completedOrPendingStatus(
+              runtimeMetrics.preview?.steps?.queryMs,
+            ),
+          },
+        ]
+      : [],
+    runtimeMetrics.create
+      ? [
+          {
+            key: 'create:auth',
+            title: 'superset.auth.exchange',
+            kind: 'mcp',
+            detail: '连接 Superset 会话',
+            durationMs: runtimeMetrics.create?.steps?.authMs,
+            status: completedOrPendingStatus(
+              runtimeMetrics.create?.steps?.authMs,
+            ),
+          },
+          {
+            key: 'create:dataset',
+            title: 'superset.dataset.resolve',
+            kind: 'mcp',
+            detail: '解析当前数据源',
+            durationMs: runtimeMetrics.create?.steps?.resolveDatasetMs,
+            status: completedOrPendingStatus(
+              runtimeMetrics.create?.steps?.resolveDatasetMs,
+            ),
+          },
+          {
+            key: 'create:chart',
+            title: 'superset.chart.create',
+            kind: 'mcp',
+            detail: String(chartConfig.chartTitle || '智能报表图表'),
+            durationMs: runtimeMetrics.create?.steps?.chartCreateMs,
+            status: completedOrPendingStatus(
+              runtimeMetrics.create?.steps?.chartCreateMs,
+            ),
+          },
+          {
+            key: 'create:dashboard',
+            title: 'superset.dashboard.create',
+            kind: 'mcp',
+            detail: String(chartConfig.dashboardTitle || '智能报表'),
+            durationMs: runtimeMetrics.create?.steps?.dashboardCreateMs,
+            status: completedOrPendingStatus(
+              runtimeMetrics.create?.steps?.dashboardCreateMs,
+            ),
+          },
+          {
+            key: 'create:link',
+            title: 'superset.dashboard.add_chart',
+            kind: 'mcp',
+            detail: '将图表挂到报表布局',
+            durationMs: runtimeMetrics.create?.steps?.dashboardLinkMs,
+            status: completedOrPendingStatus(
+              runtimeMetrics.create?.steps?.dashboardLinkMs,
+            ),
+          },
+        ]
+      : [],
+  ].flat();
+  if (!steps.length) return null;
+
+  const currentActivity =
+    status === 'FAILED'
+      ? artifacts.error || '执行失败'
+      : stage === 'created'
+        ? '图表和报表已创建，结果继续留在 AskOne 展示'
+        : stage === 'previewed'
+          ? '预览数据已返回'
+          : processing
+            ? 'Goose 正在处理智能报表请求'
+            : 'SQL 已生成，Goose 已返回候选结果';
+  const textPreview =
+    stage === 'created'
+      ? `Dataset ID: ${artifacts.supersetDraft?.datasetId || '-'}\nChart ID: ${
+          artifacts.supersetDraft?.chartId || '-'
+        }\nDashboard ID: ${artifacts.supersetDraft?.dashboardId || '-'}`
+      : stage === 'previewed'
+        ? previewRecordsSnippet(previewRecords)
+        : sql;
+  const totalMs =
+    Number(runtimeMetrics.generate?.totalMs || 0) +
+    Number(runtimeMetrics.preview?.totalMs || 0) +
+    Number(runtimeMetrics.create?.totalMs || 0);
+  let traceStatus: 'failed' | 'in_progress' | 'completed' = 'completed';
+  if (status === 'FAILED') traceStatus = 'failed';
+  else if (processing) traceStatus = 'in_progress';
+
+  return buildIntelligentReportGooseTrace({
+    currentActivity,
+    processing,
+    question: String(artifacts.prompt || ''),
+    startedAt: message?.created_at || artifacts.startedAt,
+    status: traceStatus,
+    steps,
+    textPreview,
+    totalMs,
+  }).trace;
+};
 
 const readQuestion = (message: any) => {
   const artifacts = readArtifacts(message);
@@ -175,6 +352,8 @@ const buildTools = (message: any): AskPlusGooseTraceTool[] => {
 export const buildAskPlusGooseLiveTrace = (
   message: any,
 ): AskPlusGooseLiveTrace => {
+  const intelligentReportTrace = buildIntelligentReportReplayTrace(message);
+  if (intelligentReportTrace) return intelligentReportTrace;
   const artifacts = readArtifacts(message);
   const activity = artifacts.liveActivity || {};
   const tools = buildTools(message);

@@ -5113,7 +5113,8 @@ const ProjectBindingPanel = () => {
               项目运行绑定
             </Title>
             <Paragraph type="secondary" className="mb-0">
-              按项目配置问数、图表和总结使用的大模型，并指定深度分析容器优先落在哪个运行节点。
+              按项目配置问数、图表和总结使用的大模型，指定深度分析容器优先落在哪个运行节点，并为智能报表绑定
+              Superset dataset/database 目标。
             </Paragraph>
           </div>
           <Button type="primary" loading={saving} onClick={save}>
@@ -5176,6 +5177,74 @@ const ProjectBindingPanel = () => {
                     updateItem(row.projectId, { llmProfile: value })
                   }
                 />
+              ),
+            },
+            {
+              title: 'Superset 目标',
+              render: (_, row: any) => (
+                <div style={{ minWidth: 240 }}>
+                  <Space
+                    direction="vertical"
+                    size={8}
+                    style={{ width: '100%' }}
+                  >
+                    <Space size={8} wrap>
+                      <Input
+                        style={{ width: 96 }}
+                        value={row.supersetTarget?.datasetId || ''}
+                        placeholder="Dataset ID"
+                        onChange={(event) =>
+                          updateItem(row.projectId, {
+                            supersetTarget: {
+                              ...(row.supersetTarget || {}),
+                              datasetId: event.target.value,
+                            },
+                          })
+                        }
+                      />
+                      <Input
+                        style={{ width: 104 }}
+                        value={row.supersetTarget?.databaseId || ''}
+                        placeholder="Database ID"
+                        onChange={(event) =>
+                          updateItem(row.projectId, {
+                            supersetTarget: {
+                              ...(row.supersetTarget || {}),
+                              databaseId: event.target.value,
+                            },
+                          })
+                        }
+                      />
+                    </Space>
+                    <Input
+                      value={row.supersetTarget?.datasetName || ''}
+                      placeholder="可选：dataset 名称"
+                      onChange={(event) =>
+                        updateItem(row.projectId, {
+                          supersetTarget: {
+                            ...(row.supersetTarget || {}),
+                            datasetName: event.target.value,
+                          },
+                        })
+                      }
+                    />
+                    <Space size={[4, 4]} wrap>
+                      <Tag color={row.supersetConfigured ? 'green' : 'default'}>
+                        {row.supersetConfigured ? '已配置' : '未配置'}
+                      </Tag>
+                      {row.supersetTarget?.datasetId ? (
+                        <Tag color="default">
+                          dataset:{row.supersetTarget.datasetId}
+                        </Tag>
+                      ) : null}
+                      {row.supersetTarget?.databaseId ? (
+                        <Tag color="default">
+                          database:{row.supersetTarget.databaseId}
+                        </Tag>
+                      ) : null}
+                    </Space>
+                  </Space>
+                </div>
               ),
             },
             {

@@ -27,6 +27,7 @@ import {
   readCountValue,
   resolveQueryPreviewLimit,
 } from '@/server/askOneQueryPreview';
+import { callSupersetTool } from '@/server/intelligentReports/supersetTools';
 
 const { deployService, queryService } = components;
 const queryPreviewDefaultLimit = readPositiveInteger(
@@ -704,6 +705,12 @@ export const callAskDataTool = async ({
       roles: userContext?.roles,
       userId: userContext?.userId,
       userAttributes: userContext?.attributes,
+    });
+  }
+  if (tool.startsWith('superset.')) {
+    return callSupersetTool(tool, {
+      ...args,
+      projectId: readPositiveInteger(args.projectId, projectId),
     });
   }
   if (tool === 'presentation.deck') {

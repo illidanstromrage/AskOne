@@ -3,6 +3,7 @@ export enum Path {
   Home = '/home',
   HomeDashboard = '/home/dashboard',
   HomeAskPlus = '/home/ask-plus',
+  HomeReports = '/home/reports',
   DigitalEmployees = '/digital-employees',
   AppCenter = '/app-center',
   Thread = '/home/[id]',

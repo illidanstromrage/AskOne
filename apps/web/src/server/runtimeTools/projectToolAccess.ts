@@ -5,6 +5,7 @@ import {
 import {
   assertProjectMcpToolAllowed,
   normalizeAskOneToolName,
+  SUPERSET_P0_TOOL_NAMES,
 } from '@/server/projectMcpRegistry';
 import {
   DEFAULT_PROJECT_TOOL_TIMEOUT_MS,
@@ -43,6 +44,7 @@ const projectMcpBackedTools = new Set([
   'askdata.business_terms',
   'askdata.sql_examples',
   'askdata.query',
+  ...SUPERSET_P0_TOOL_NAMES,
 ]);
 
 const clampNumber = (

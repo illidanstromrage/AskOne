@@ -159,6 +159,88 @@ const tools = [
       required: ["sourceText"],
     },
   },
+  {
+    name: "superset.auth.exchange",
+    description:
+      "Verify that AskOne can authenticate to the configured Superset API. Use this before creating Superset charts when credentials or connectivity are uncertain.",
+    inputSchema: { type: "object", properties: {} },
+  },
+  {
+    name: "superset.dataset.resolve",
+    description:
+      "Resolve the configured Superset dataset or database target for a report SQL. Returns datasetId/databaseId that downstream Superset tools should use.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        projectId: { type: "number" },
+        datasetId: { type: "number" },
+        databaseId: { type: "number" },
+        sql: { type: "string" },
+      },
+    },
+  },
+  {
+    name: "superset.sql.validate",
+    description:
+      "Validate that SQL intended for Superset report creation is read-only SELECT/WITH SQL and return the normalized SQL.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        sql: { type: "string" },
+      },
+      required: ["sql"],
+    },
+  },
+  {
+    name: "superset.chart.create",
+    description:
+      "Create a Superset chart from validated read-only SQL using the configured Superset dataset. Prefer validating and previewing SQL through AskOne before calling this.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        projectId: { type: "number" },
+        sql: { type: "string" },
+        chartType: { type: "string" },
+        chartTitle: { type: "string" },
+      },
+      required: ["sql", "chartType", "chartTitle"],
+    },
+  },
+  {
+    name: "superset.dashboard.create",
+    description: "Create a Superset dashboard and return its id and URL.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        dashboardTitle: { type: "string" },
+        title: { type: "string" },
+      },
+    },
+  },
+  {
+    name: "superset.dashboard.add_chart",
+    description:
+      "Attach an existing Superset chart to an existing Superset dashboard.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        dashboardId: { type: "number" },
+        chartId: { type: "number" },
+      },
+      required: ["dashboardId", "chartId"],
+    },
+  },
+  {
+    name: "superset.dashboard.get",
+    description: "Read a Superset dashboard by id and return its API payload and URL.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        dashboardId: { type: "number" },
+      },
+      required: ["dashboardId"],
+    },
+  },
 ];
 
 app.use(createRequestLogMiddleware({ service: "askone-mcp-server", logger }));
@@ -1075,6 +1157,7 @@ function normalizeToolName(name) {
   if (value === "python" || value === "askdata.python") return "askdata.python";
   if (value === "deck" || value === "presentation.deck")
     return "presentation.deck";
+  if (value.startsWith("superset.")) return value;
   throw new Error(`Unknown tool: ${name}`);
 }
 

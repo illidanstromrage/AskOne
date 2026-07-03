@@ -29,6 +29,19 @@ describe('project MCP runtime registry', () => {
         'askdata.business_terms',
         'askdata.sql_examples',
         'askdata.query',
+        'superset.auth.exchange',
+        'superset.dataset.resolve',
+        'superset.sql.validate',
+        'superset.chart.create',
+        'superset.dashboard.create',
+        'superset.dashboard.add_chart',
+        'superset.dashboard.get',
+      ]),
+    );
+    expect(config.allowedToolNames).toEqual(
+      expect.arrayContaining([
+        'superset.chart.create',
+        'superset.dashboard.create',
       ]),
     );
     expect(config.enabledSkills).toEqual(
@@ -39,6 +52,12 @@ describe('project MCP runtime registry', () => {
       ]),
     );
     expect(config.externalServers).toHaveLength(0);
+    await expect(
+      assertProjectMcpToolAllowed({
+        projectId: 23,
+        tool: 'superset.chart.create',
+      }),
+    ).resolves.toMatchObject({ toolId: 'superset.chart.create' });
   });
 
   test('removes disabled built-in MCP tools from the callable set', async () => {

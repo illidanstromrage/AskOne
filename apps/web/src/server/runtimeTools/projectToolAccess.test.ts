@@ -11,6 +11,15 @@ jest.mock('@/server/mcpAuthorization', () => ({
 }));
 
 jest.mock('@/server/projectMcpRegistry', () => ({
+  SUPERSET_P0_TOOL_NAMES: [
+    'superset.auth.exchange',
+    'superset.dataset.resolve',
+    'superset.sql.validate',
+    'superset.chart.create',
+    'superset.dashboard.create',
+    'superset.dashboard.add_chart',
+    'superset.dashboard.get',
+  ],
   assertProjectMcpToolAllowed: jest.fn(),
   normalizeAskOneToolName: (tool: string) => {
     if (tool === 'metadata') return 'askdata.metadata';

@@ -71,4 +71,70 @@ describe('buildAskPlusGooseLiveTrace', () => {
     expect(trace.tools).toEqual([]);
     expect(trace.events).toEqual([]);
   });
+
+  test('builds replay trace for intelligent report sessions', () => {
+    const trace = buildAskPlusGooseLiveTrace({
+      role: 'assistant',
+      created_at: '2026-07-03T10:00:00.000Z',
+      artifacts: {
+        kind: 'intelligent_report',
+        prompt: '按客户统计订单金额',
+        sql: 'select customer, sum(amount) from orders group by customer',
+        stage: 'created',
+        status: 'FINISHED',
+        chartConfig: {
+          chartType: 'bar',
+          chartTitle: '客户订单金额',
+          dashboardTitle: '客户订单报表',
+        },
+        supersetDraft: {
+          datasetId: 3,
+          chartId: 51,
+          dashboardId: 34,
+        },
+        runtimeMetrics: {
+          generate: {
+            totalMs: 1200,
+            steps: {
+              metadataMs: 120,
+              businessTermsMs: 80,
+              sqlExamplesMs: 60,
+              llmGenerateMs: 940,
+            },
+          },
+          preview: {
+            totalMs: 200,
+            steps: {
+              queryMs: 200,
+            },
+          },
+          create: {
+            totalMs: 900,
+            steps: {
+              authMs: 100,
+              resolveDatasetMs: 90,
+              chartCreateMs: 300,
+              dashboardCreateMs: 220,
+              dashboardLinkMs: 190,
+            },
+          },
+        },
+      },
+    });
+
+    expect(trace.visible).toBe(true);
+    expect(trace.question).toContain('按客户统计订单金额');
+    expect(trace.statusText).toContain('图表和报表已创建');
+    expect(trace.metrics).toContain('total 2300 ms');
+    expect(trace.textPreview).toContain('Dataset ID: 3');
+    expect(trace.tools.map((tool) => tool.title)).toContain(
+      'superset.chart.create',
+    );
+    expect(
+      trace.tools.find((tool) => tool.key === 'create:chart'),
+    ).toMatchObject({
+      detail: '客户订单金额',
+      status: 'completed',
+    });
+  });
 });

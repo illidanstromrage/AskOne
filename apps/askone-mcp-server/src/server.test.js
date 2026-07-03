@@ -72,6 +72,38 @@ test("query tool description prevents guessed field probing", () => {
   assert.match(queryTool.description, /\*_symbol/);
 });
 
+test("superset tools expose the report creation chain", () => {
+  const names = tools.map((tool) => tool.name);
+
+  assert.deepEqual(
+    [
+      "superset.auth.exchange",
+      "superset.dataset.resolve",
+      "superset.sql.validate",
+      "superset.chart.create",
+      "superset.dashboard.create",
+      "superset.dashboard.add_chart",
+      "superset.dashboard.get",
+    ].filter((name) => names.includes(name)),
+    [
+      "superset.auth.exchange",
+      "superset.dataset.resolve",
+      "superset.sql.validate",
+      "superset.chart.create",
+      "superset.dashboard.create",
+      "superset.dashboard.add_chart",
+      "superset.dashboard.get",
+    ],
+  );
+  const chartTool = tools.find((tool) => tool.name === "superset.chart.create");
+  assert.ok(chartTool);
+  assert.deepEqual(chartTool.inputSchema.required, [
+    "sql",
+    "chartType",
+    "chartTitle",
+  ]);
+});
+
 test("deck tool description requires verified evidence beyond schema summaries", () => {
   const deckTool = tools.find((tool) => tool.name === "deck");
 
